@@ -222,7 +222,7 @@
               </div>
               <div class="min-w-0">
                 <p class="text-xs font-extrabold leading-snug">Mode Administrator</p>
-                <p class="text-[11px] text-brand-muted truncate">Atur tema, watermark, background & bingkai PNG</p>
+                <p class="text-[11px] text-brand-muted truncate">Atur tema, watermark, kelola galeri & bingkai PNG</p>
               </div>
             </div>
             <div class="flex items-center gap-2 w-full sm:w-auto">
@@ -414,11 +414,15 @@
         </div>
 
         <div id="post-print-actions" class="grid grid-cols-2 gap-3 pt-2">
-          <a id="btn-download-photo" href="#" download="SnapVibe_Photobooth.png" class="py-3.5 px-4 rounded-2xl bg-brand-blue text-white font-bold text-sm shadow-glow-blue flex items-center justify-center gap-2 hover:brightness-110 transition">
-            <i data-lucide="download" class="w-4 h-4"></i>
+          <button type="button" onclick="shareFinalPhoto()" id="btn-share-photo" class="col-span-2 py-3.5 px-4 rounded-2xl bg-brand-blue text-white font-extrabold text-sm shadow-glow-blue flex items-center justify-center gap-2 hover:brightness-110 active:scale-[0.99] transition">
+            <i data-lucide="share-2" class="w-4 h-4 text-brand-lime"></i>
+            <span>Bagikan ke WA / IG Story</span>
+          </button>
+          <button type="button" onclick="downloadFinalPhoto()" id="btn-download-photo" class="py-3 px-4 rounded-2xl bg-white text-brand-dark font-bold text-sm shadow-soft border border-black/5 flex items-center justify-center gap-2 hover:bg-gray-50 active:scale-[0.98] transition">
+            <i data-lucide="download" class="w-4 h-4 text-brand-blue"></i>
             <span>Unduh Foto</span>
-          </a>
-          <button type="button" onclick="openGallery()" class="py-3.5 px-4 rounded-2xl bg-white text-brand-dark font-bold text-sm shadow-soft border border-black/5 flex items-center justify-center gap-2 hover:bg-gray-50 transition">
+          </button>
+          <button type="button" onclick="openGallery()" class="py-3 px-4 rounded-2xl bg-white text-brand-dark font-bold text-sm shadow-soft border border-black/5 flex items-center justify-center gap-2 hover:bg-gray-50 active:scale-[0.98] transition">
             <i data-lucide="images" class="w-4 h-4 text-brand-blue"></i>
             <span>Lihat Galeri</span>
           </button>
@@ -438,7 +442,10 @@
             <i data-lucide="arrow-left" class="w-5 h-5"></i>
           </button>
           <div>
-            <h2 class="text-xl font-extrabold">Galeri Momen Acara</h2>
+            <div class="flex items-center gap-2">
+              <h2 class="text-xl font-extrabold">Galeri Momen Acara</h2>
+              <span id="gallery-admin-badge" class="hidden px-2.5 py-0.5 rounded-full bg-brand-lime text-brand-dark text-[10px] font-extrabold uppercase">Mode Admin</span>
+            </div>
             <p class="text-xs opacity-75">Tersimpan otomatis di Google Drive Event</p>
           </div>
         </div>
@@ -447,6 +454,27 @@
           <i data-lucide="refresh-cw" class="w-3.5 h-3.5 text-brand-blue"></i>
           <span>Segarkan</span>
         </button>
+      </div>
+
+      <!-- FILTER & PENCARIAN GALERI -->
+      <div class="rounded-[22px] bg-white text-brand-dark p-3.5 sm:p-4 shadow-soft border border-black/5">
+        <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-center">
+          <div class="sm:col-span-6 relative">
+            <i data-lucide="search" class="w-4 h-4 text-brand-muted absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+            <input type="text" id="gallery-search-input" oninput="renderGalleryGrid()" placeholder="Cari nama tamu atau ucapan..." class="w-full pl-9 pr-3.5 py-2.5 rounded-xl bg-brand-bg text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-brand-blue">
+          </div>
+          <div class="sm:col-span-4">
+            <select id="gallery-frame-filter" onchange="renderGalleryGrid()" class="w-full px-3.5 py-2.5 rounded-xl bg-brand-bg text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-brand-blue">
+              <option value="all">Semua Jenis Bingkai</option>
+            </select>
+          </div>
+          <div class="sm:col-span-2 flex items-center justify-between sm:justify-end gap-2">
+            <span id="gallery-filtered-count" class="text-[11px] font-bold text-brand-muted">0 Foto</span>
+            <button type="button" onclick="resetGalleryFilters()" class="px-2.5 py-2 rounded-xl bg-brand-bg hover:bg-gray-200 text-brand-dark text-[11px] font-bold transition" title="Reset Filter">
+              Reset
+            </button>
+          </div>
+        </div>
       </div>
 
       <div id="gallery-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4 pb-8"></div>
@@ -463,7 +491,7 @@
         <div class="flex items-center gap-2">
           <button type="button" onclick="openGallery()" class="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-bold flex items-center gap-1.5">
             <i data-lucide="images" class="w-4 h-4 text-brand-lime"></i>
-            <span>Galeri (<span id="admin-gallery-count">0</span>)</span>
+            <span>Kelola Galeri (<span id="admin-gallery-count">0</span>)</span>
           </button>
           <button type="button" onclick="navigateTo('view-role-select')" class="px-4 py-2.5 rounded-xl bg-brand-lime text-brand-dark hover:brightness-105 text-xs font-extrabold flex items-center gap-1.5 transition" title="Kembali ke Halaman Awal">
             <i data-lucide="home" class="w-4 h-4"></i>
@@ -494,6 +522,29 @@
             </div>
 
             <div>
+              <label class="block text-xs font-bold text-brand-muted mb-1.5">Ukuran Layout Bingkai Foto</label>
+              <div class="grid grid-cols-2 gap-2">
+                <label class="cursor-pointer">
+                  <input type="radio" name="admin-frame-layout-size" value="original" onchange="updateFrameUploadDimensionHint()" class="peer hidden">
+                  <div class="p-2.5 rounded-xl border-2 border-gray-200 peer-checked:border-brand-blue peer-checked:bg-brand-blue/5 text-center transition">
+                    <span class="text-xs font-extrabold block text-brand-dark">Size Original</span>
+                    <span class="text-[10px] text-brand-muted block mt-0.5">4R (2:3) & Strip (1:3)</span>
+                  </div>
+                </label>
+                <label class="cursor-pointer">
+                  <input type="radio" name="admin-frame-layout-size" value="story-9-16" onchange="updateFrameUploadDimensionHint()" class="peer hidden">
+                  <div class="p-2.5 rounded-xl border-2 border-gray-200 peer-checked:border-brand-blue peer-checked:bg-brand-blue/5 text-center transition">
+                    <span class="text-xs font-extrabold block text-brand-dark">Portrait 9:16</span>
+                    <span class="text-[10px] text-brand-blue font-bold block mt-0.5">Insta Story (1080×1920)</span>
+                  </div>
+                </label>
+              </div>
+              <p class="text-[11px] text-brand-muted leading-snug mt-1.5">
+                Mode <strong>Portrait 9:16</strong> menyesuaikan tata letak 1, 2, dan 3 foto secara otomatis agar pas diunggah ke Instagram Story.
+              </p>
+            </div>
+
+            <div>
               <label class="block text-xs font-bold text-brand-muted mb-1.5">Tema Tampilan Aplikasi</label>
               <div class="grid grid-cols-3 gap-2">
                 <label class="cursor-pointer">
@@ -520,13 +571,122 @@
               </div>
             </div>
 
-            <div class="p-3.5 rounded-2xl bg-brand-bg space-y-2.5 border border-black/5">
-              <div class="flex items-center justify-between">
-                <label class="block text-xs font-extrabold text-brand-dark">Upload Background Tema (Mobile Fit)</label>
-                <span class="text-[10px] font-bold text-brand-blue">Rekomendasi 1080×1920 px (9:16)</span>
+            <div>
+              <label class="block text-xs font-bold text-brand-muted mb-1">Filter Warna Default Kamera</label>
+              <select id="admin-default-filter" class="w-full px-4 py-2.5 rounded-xl bg-brand-bg text-sm font-semibold">
+                <option value="normal">Normal (Natural)</option>
+                <option value="bw">Black & White (B/W)</option>
+                <option value="classic">Klasik (Warm Vintage)</option>
+                <option value="cinematic">Cinematic (High Contrast)</option>
+              </select>
+            </div>
+
+            <label class="flex items-center gap-2.5 pt-1 cursor-pointer">
+              <input type="checkbox" id="admin-allow-guest-filter" class="w-4 h-4 accent-brand-blue rounded">
+              <span class="text-xs font-semibold">Izinkan tamu mengganti filter warna saat sesi foto</span>
+            </label>
+          </div>
+
+          <div class="space-y-2.5 pt-1">
+            <button type="button" onclick="saveAdminSettingsAction()" id="btn-save-settings" class="w-full py-3.5 rounded-xl bg-brand-blue text-white font-bold text-sm shadow-glow-blue hover:brightness-110 transition">
+              Simpan Pengaturan Tampilan
+            </button>
+
+            <button type="button" onclick="toggleResetSettingsConfirm(true)" id="btn-reset-settings-trigger" class="w-full py-2.5 rounded-xl bg-red-50 text-red-600 border border-red-200 font-bold text-xs hover:bg-red-100 transition flex items-center justify-center gap-1.5">
+              <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+              <span>Reset Default Setelan</span>
+            </button>
+
+            <div id="reset-settings-confirm-box" class="hidden rounded-2xl bg-red-50 border border-red-200 p-3.5 space-y-2.5">
+              <p class="text-xs font-bold text-red-800 leading-snug">
+                Kembalikan semua pengaturan tampilan (judul, subjudul, watermark, tema, background, dan filter) ke setelan bawaan?
+              </p>
+              <div class="flex items-center justify-end gap-2">
+                <button type="button" onclick="toggleResetSettingsConfirm(false)" class="px-3 py-1.5 rounded-lg bg-white text-brand-dark text-xs font-bold border border-gray-200 hover:bg-gray-50">
+                  Batal
+                </button>
+                <button type="button" onclick="resetAdminSettingsToDefaultAction()" id="btn-confirm-reset-settings" class="px-3.5 py-1.5 rounded-lg bg-red-600 text-white text-xs font-bold hover:bg-red-700 transition">
+                  Ya, Reset Sekarang
+                </button>
               </div>
+            </div>
+          </div>
+
+          <!-- KEAMANAN & KATA SANDI ADMIN -->
+          <div class="pt-4 border-t border-gray-100 space-y-3">
+            <div class="flex items-center gap-2 text-brand-blue font-extrabold text-sm">
+              <i data-lucide="key-round" class="w-4 h-4"></i>
+              <span>Keamanan & Kata Sandi Admin</span>
+            </div>
+            <p class="text-[11px] text-brand-muted leading-snug">
+              Kata sandi tersimpan aman di <strong>PropertiesService</strong> Google Apps Script sehingga dapat diganti sewaktu-waktu tanpa mengubah kode.
+            </p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <input type="password" id="admin-old-password" placeholder="Kata sandi lama" class="w-full px-3.5 py-2.5 rounded-xl bg-brand-bg text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-brand-blue">
+              <input type="password" id="admin-new-password" placeholder="Kata sandi baru (min. 4 karakter)" class="w-full px-3.5 py-2.5 rounded-xl bg-brand-bg text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-brand-blue">
+            </div>
+            <button type="button" onclick="changeAdminPasswordAction()" id="btn-change-password" class="w-full py-2.5 rounded-xl bg-brand-dark text-white font-bold text-xs hover:bg-black transition flex items-center justify-center gap-1.5">
+              <i data-lucide="shield-alert" class="w-3.5 h-3.5 text-brand-lime"></i>
+              <span>Perbarui Kata Sandi Admin</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="rounded-[24px] bg-white text-brand-dark p-6 shadow-soft space-y-5">
+          <div class="flex items-center gap-2 text-brand-blue font-extrabold text-base border-b border-gray-100 pb-3">
+            <i data-lucide="frame" class="w-5 h-5"></i>
+            <span>2. Unggah Bingkai Kustom (PNG)</span>
+          </div>
+
+          <div class="space-y-3">
+            <div>
+              <label class="block text-xs font-bold text-brand-muted mb-1">Nama Desain Bingkai</label>
+              <input type="text" id="custom-frame-name" placeholder="Contoh: Gala Gold Strip" class="w-full px-4 py-2.5 rounded-xl bg-brand-bg text-sm font-semibold">
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-brand-muted mb-1">Format Tata Letak & Jumlah Foto</label>
+              <select id="custom-frame-layout" onchange="updateFrameUploadDimensionHint()" class="w-full px-4 py-2.5 rounded-xl bg-brand-bg text-sm font-semibold">
+                <option value="polaroid|1">1 Foto Portrait (Polaroid / 4R)</option>
+                <option value="4r|2">2 Foto Portrait (4R Duo)</option>
+                <option value="strip|3">3 Foto Vertikal (Photo Strip)</option>
+              </select>
+            </div>
+
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-1">
+                <label class="block text-xs font-bold text-brand-muted">File Overlay PNG (Area foto transparan)</label>
+                <span id="frame-upload-mode-badge" class="px-2 py-0.5 rounded-full bg-brand-blue/10 text-brand-blue text-[10px] font-extrabold uppercase shrink-0">Size Original</span>
+              </div>
+              <p id="frame-upload-dimension-hint" class="text-[11px] text-brand-muted leading-snug mb-2">
+                Rekomendasi ukuran sesuai mode aktif (<strong>Size Original</strong>): gunakan PNG <strong>1000 × 1500 px</strong> (rasio 2:3).
+              </p>
+              <input type="file" id="custom-frame-file" accept="image/png" class="w-full text-xs file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-brand-lime file:text-brand-dark hover:file:brightness-95">
+            </div>
+
+            <button type="button" onclick="uploadCustomFrameAction()" id="btn-upload-frame" class="w-full py-3 rounded-xl bg-brand-dark text-white font-bold text-sm hover:bg-black transition flex items-center justify-center gap-2">
+              <i data-lucide="upload-cloud" class="w-4 h-4 text-brand-lime"></i>
+              <span>Unggah & Aktifkan Bingkai</span>
+            </button>
+          </div>
+
+          <div class="pt-2 border-t border-gray-100">
+            <h4 class="text-xs font-extrabold text-brand-muted uppercase mb-2.5">Bingkai Kustom Aktif</h4>
+            <div id="admin-custom-frames-list" class="space-y-2 max-h-44 overflow-y-auto pr-1"></div>
+          </div>
+
+          <div class="pt-4 border-t border-gray-100 space-y-3">
+            <div class="flex items-center justify-between gap-2 text-brand-blue font-extrabold text-sm">
+              <div class="flex items-center gap-2">
+                <i data-lucide="smartphone" class="w-4 h-4"></i>
+                <span>Upload Background Tema (Mobile Fit)</span>
+              </div>
+              <span class="text-[10px] font-extrabold text-brand-blue bg-brand-blue/10 px-2 py-0.5 rounded-full shrink-0">1080×2400 px (9:20)</span>
+            </div>
+
+            <div class="p-3.5 rounded-2xl bg-brand-bg space-y-2.5 border border-black/5">
               <p class="text-[11px] text-brand-muted leading-snug">
-                Rekomendasi ukuran: <strong>1080 × 1920 px (rasio 9:16 portrait)</strong> atau minimal 720 × 1280 px agar tajam di layar HP.
+                Rekomendasi ukuran tampilan penuh versi mobile: <strong>1080 × 2400 px (rasio 9:20 Full Screen HP)</strong> atau <strong>1080 × 2340 px (9:19.5)</strong> dengan elemen utama berada di area tengah (<strong>1080 × 1920 px</strong>) agar tidak terpotong di berbagai layar smartphone.
               </p>
 
               <div id="admin-bg-preview-box" class="hidden flex items-center justify-between gap-2 p-2 rounded-xl bg-white border border-gray-200">
@@ -545,66 +705,6 @@
                 <span>Unggah & Pasang Background Tema</span>
               </button>
             </div>
-
-            <div>
-              <label class="block text-xs font-bold text-brand-muted mb-1">Filter Warna Default Kamera</label>
-              <select id="admin-default-filter" class="w-full px-4 py-2.5 rounded-xl bg-brand-bg text-sm font-semibold">
-                <option value="normal">Normal (Natural)</option>
-                <option value="bw">Black & White (B/W)</option>
-                <option value="classic">Klasik (Warm Vintage)</option>
-                <option value="cinematic">Cinematic (High Contrast)</option>
-              </select>
-            </div>
-
-            <label class="flex items-center gap-2.5 pt-1 cursor-pointer">
-              <input type="checkbox" id="admin-allow-guest-filter" class="w-4 h-4 accent-brand-blue rounded">
-              <span class="text-xs font-semibold">Izinkan tamu mengganti filter warna saat sesi foto</span>
-            </label>
-          </div>
-
-          <button type="button" onclick="saveAdminSettingsAction()" id="btn-save-settings" class="w-full py-3.5 rounded-xl bg-brand-blue text-white font-bold text-sm shadow-glow-blue hover:brightness-110 transition">
-            Simpan Pengaturan Tampilan
-          </button>
-        </div>
-
-        <div class="rounded-[24px] bg-white text-brand-dark p-6 shadow-soft space-y-5">
-          <div class="flex items-center gap-2 text-brand-blue font-extrabold text-base border-b border-gray-100 pb-3">
-            <i data-lucide="frame" class="w-5 h-5"></i>
-            <span>2. Unggah Bingkai Kustom (PNG)</span>
-          </div>
-
-          <div class="space-y-3">
-            <div>
-              <label class="block text-xs font-bold text-brand-muted mb-1">Nama Desain Bingkai</label>
-              <input type="text" id="custom-frame-name" placeholder="Contoh: Gala Gold Strip" class="w-full px-4 py-2.5 rounded-xl bg-brand-bg text-sm font-semibold">
-            </div>
-
-            <div>
-              <label class="block text-xs font-bold text-brand-muted mb-1">Format Tata Letak & Jumlah Foto</label>
-              <select id="custom-frame-layout" class="w-full px-4 py-2.5 rounded-xl bg-brand-bg text-sm font-semibold">
-                <option value="polaroid|1">Polaroid — 1 Foto (Rasio 1:1 / 820×1020 px)</option>
-                <option value="4r|2">4R Portrait — 2 Foto (820×1280 px, slot 680×510 px)</option>
-                <option value="strip|3">Photo Strip — 3 Foto Vertikal (640×1520 px, slot 520×390 px)</option>
-              </select>
-            </div>
-
-            <div>
-              <label class="block text-xs font-bold text-brand-muted mb-1">File Overlay PNG (Area foto transparan)</label>
-              <p class="text-[11px] text-brand-muted leading-snug mb-2">
-                Rekomendasi ukuran PNG transparan: <strong>Polaroid: 820 × 1020 px</strong> • <strong>4R: 820 × 1280 px</strong> • <strong>Photo Strip (3 foto): 640 × 1520 px</strong>.
-              </p>
-              <input type="file" id="custom-frame-file" accept="image/png" class="w-full text-xs file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-brand-lime file:text-brand-dark hover:file:brightness-95">
-            </div>
-
-            <button type="button" onclick="uploadCustomFrameAction()" id="btn-upload-frame" class="w-full py-3 rounded-xl bg-brand-dark text-white font-bold text-sm hover:bg-black transition flex items-center justify-center gap-2">
-              <i data-lucide="upload-cloud" class="w-4 h-4 text-brand-lime"></i>
-              <span>Unggah & Aktifkan Bingkai</span>
-            </button>
-          </div>
-
-          <div class="pt-2 border-t border-gray-100">
-            <h4 class="text-xs font-extrabold text-brand-muted uppercase mb-2.5">Bingkai Kustom Aktif</h4>
-            <div id="admin-custom-frames-list" class="space-y-2 max-h-44 overflow-y-auto pr-1"></div>
           </div>
         </div>
       </div>
@@ -615,22 +715,34 @@
   <!-- MODAL PREVIEW FOTO GALERI -->
   <div id="photo-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4" onclick="if(event.target===this) closePhotoModal()">
     <div class="bg-white text-brand-dark rounded-[28px] max-w-sm w-full p-4 space-y-4 shadow-2xl">
-      <div class="flex items-center justify-between">
-        <div>
-          <h4 id="modal-guest-name" class="font-extrabold text-sm">Nama Tamu</h4>
-          <p id="modal-guest-meta" class="text-xs text-brand-muted">Waktu</p>
+      <div class="flex items-center justify-between gap-2">
+        <div class="min-w-0">
+          <h4 id="modal-guest-name" class="font-extrabold text-sm truncate">Nama Tamu</h4>
+          <p id="modal-guest-meta" class="text-xs text-brand-muted truncate">Waktu</p>
         </div>
-        <button type="button" onclick="closePhotoModal()" class="w-8 h-8 rounded-full bg-gray-100 flex items-center justify-center">
+        <button type="button" onclick="closePhotoModal()" class="w-8 h-8 rounded-full bg-gray-100 flex items-center justify-center shrink-0">
           <i data-lucide="x" class="w-4 h-4"></i>
         </button>
       </div>
       <div class="rounded-2xl overflow-hidden bg-brand-bg border border-gray-100">
-        <img id="modal-photo-img" src="" alt="Preview" class="w-full h-auto max-h-[60vh] object-contain mx-auto">
+        <img id="modal-photo-img" src="" alt="Preview" class="w-full h-auto max-h-[55vh] object-contain mx-auto">
       </div>
-      <a id="modal-download-btn" href="#" target="_blank" download="Photobooth_Event.png" class="w-full py-3 rounded-xl bg-brand-blue text-white font-bold text-sm flex items-center justify-center gap-2">
-        <i data-lucide="download" class="w-4 h-4"></i>
-        <span>Unduh / Buka di Google Drive</span>
-      </a>
+      <div class="space-y-2">
+        <button type="button" onclick="shareModalPhoto()" id="modal-share-btn" class="w-full py-3 rounded-xl bg-brand-blue text-white font-extrabold text-sm flex items-center justify-center gap-2 hover:brightness-110 transition">
+          <i data-lucide="share-2" class="w-4 h-4 text-brand-lime"></i>
+          <span>Bagikan ke WA / IG Story</span>
+        </button>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="downloadModalPhoto()" id="modal-download-btn" class="flex-1 py-2.5 px-3 rounded-xl bg-brand-bg text-brand-dark font-bold text-xs flex items-center justify-center gap-1.5 hover:bg-gray-200 transition">
+            <i data-lucide="download" class="w-3.5 h-3.5 text-brand-blue"></i>
+            <span>Unduh Foto</span>
+          </button>
+          <button type="button" id="modal-delete-btn" onclick="deleteModalPhotoAction()" class="hidden py-2.5 px-3 rounded-xl bg-red-50 text-red-600 border border-red-200 font-bold text-xs flex items-center justify-center gap-1.5 hover:bg-red-100 transition">
+            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+            <span>Hapus Foto</span>
+          </button>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -638,23 +750,27 @@
   <canvas id="render-canvas" class="hidden"></canvas>
 
   <script>
+    const DEFAULT_APP_SETTINGS = {
+      eventTitle: 'GALA NIGHT & CREATIVE FEST 2026',
+      eventSubtitle: 'Abadikan momen terbaikmu bersama kami!',
+      themeMode: 'light-vibrant',
+      themeBgUrl: '',
+      activeFilter: 'normal',
+      allowGuestFilter: 'true',
+      watermarkText: '#SnapVibeEvent2026',
+      frameLayoutSize: 'original'
+    };
+
     const STATE = {
       role: 'guest',
-      settings: {
-        eventTitle: 'GALA NIGHT & CREATIVE FEST 2026',
-        eventSubtitle: 'Abadikan momen terbaikmu bersama kami!',
-        themeMode: 'light-vibrant',
-        themeBgUrl: '',
-        activeFilter: 'normal',
-        allowGuestFilter: 'true',
-        watermarkText: '#SnapVibeEvent2026'
-      },
+      settings: { ...DEFAULT_APP_SETTINGS },
       guest: {
         name: '',
         greeting: '',
         selectedFrame: null,
         selectedFilter: 'normal',
-        capturedPhotos: []
+        capturedPhotos: [],
+        lastRenderedDataUrl: ''
       },
       camera: {
         stream: null,
@@ -668,13 +784,15 @@
         { id: 'def-strip', name: 'Photo Strip 3', type: 'strip', photoCount: 3, accent: '#264EE4' }
       ],
       customFrames: [],
-      gallery: []
+      gallery: [],
+      activeModalPhoto: null,
+      isSyncing: false
     };
 
     const isGAS = typeof google !== 'undefined' && google.script && google.script.run;
-    // Isi dengan URL Web App Apps Script Anda (diakhiri /exec) saat di-hosting di GitHub Pages
-    const GAS_WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbxtoW22TkCSn7OrMclvRsUezOOrRhvKQv41vpKoOxEEaB-6LIKh_mMzu4EsUnIjizWP/exec';
+    const GAS_WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbyRgH8g-768YBq-Khhc36i3MiHrkXS8kV604yNnIQcXwpcDvhwG0cQNKcyOJh9Xy1bq/exec';
     const CACHE_STORAGE_KEY = 'snapvibe_io_cache_v1';
+    const PENDING_UPLOADS_KEY = 'snapvibe_pending_uploads_v1';
 
     async function callBackend(action, payload = {}) {
       if (isGAS) {
@@ -716,10 +834,21 @@
 
     function saveCachedAppData() {
       try {
+        // Hindari menyimpan dataUrl base64 raksasa ke localStorage agar tidak QuotaExceededError
+        const lightGallery = STATE.gallery.slice(0, 60).map(item => ({
+          ...item,
+          imageUrl: (item.imageUrl && item.imageUrl.startsWith('data:')) ? '' : item.imageUrl
+        })).filter(item => item.imageUrl);
+
+        const lightFrames = STATE.customFrames.map(f => ({
+          ...f,
+          imageUrl: (f.imageUrl && f.imageUrl.startsWith('data:')) ? '' : f.imageUrl
+        })).filter(f => f.imageUrl);
+
         localStorage.setItem(CACHE_STORAGE_KEY, JSON.stringify({
           settings: STATE.settings,
-          customFrames: STATE.customFrames,
-          gallery: STATE.gallery
+          customFrames: lightFrames,
+          gallery: lightGallery
         }));
       } catch (e) {
         console.warn('Gagal menyimpan cache lokal:', e);
@@ -731,6 +860,7 @@
       loadCachedAppData();
       STATE.guest.selectedFrame = STATE.defaultFrames[0];
       applySettingsToUI();
+      // Background Sync non-blocking agar halaman awal langsung tampil instan
       refreshAppData(false);
     });
 
@@ -779,7 +909,9 @@
     }
 
     async function refreshAppData(showNotif = false) {
+      if (STATE.isSyncing) return;
       if (isGAS || (GAS_WEBAPP_URL && GAS_WEBAPP_URL.indexOf('http') === 0)) {
+        STATE.isSyncing = true;
         try {
           const data = await callBackend('getAppData');
           if (!data) {
@@ -788,13 +920,21 @@
           }
           if (data.settings) STATE.settings = { ...STATE.settings, ...data.settings };
           if (Array.isArray(data.customFrames)) STATE.customFrames = data.customFrames;
-          if (Array.isArray(data.gallery)) STATE.gallery = data.gallery;
+          if (Array.isArray(data.gallery)) {
+            // Pertahankan item optimistik yang masih dalam proses unggah ke server
+            const pendingItems = STATE.gallery.filter(item => item && item._optimistic);
+            const serverIds = new Set(data.gallery.map(g => String(g.id)));
+            const activePending = pendingItems.filter(p => !serverIds.has(String(p.id)));
+            STATE.gallery = [...activePending, ...data.gallery];
+          }
           saveCachedAppData();
           applySettingsToUI();
           if (showNotif) showToast('Data berhasil disinkronkan dengan Google Drive!', 'success');
         } catch (err) {
           applySettingsToUI();
-          showToast('Gagal memuat data: ' + err.message, 'warning');
+          if (showNotif) showToast('Gagal memuat data: ' + err.message, 'warning');
+        } finally {
+          STATE.isSyncing = false;
         }
       } else {
         applySettingsToUI();
@@ -836,6 +976,7 @@
       const adminGalleryCount = document.getElementById('admin-gallery-count');
       if (adminGalleryCount) adminGalleryCount.textContent = STATE.gallery.length;
 
+      updateGalleryFrameFilterOptions();
       renderFrameSelectionGrid();
       renderGalleryGrid();
       populateAdminForm();
@@ -854,18 +995,20 @@
         STATE.guest.selectedFrame = allFrames[0];
       }
 
+      const isStory916 = STATE.settings.frameLayoutSize === 'story-9-16';
+
       grid.innerHTML = allFrames.map((frame, index) => {
         const ratioMap = {
-          polaroid: '820 / 1020',
-          '4r': '820 / 1280',
-          strip: '640 / 1520'
+          polaroid: '1000 / 1500',
+          '4r': '1000 / 1500',
+          strip: '600 / 1800'
         };
-        const targetRatio = ratioMap[frame.type] || '820 / 1020';
+        const targetRatio = isStory916 ? '9 / 16' : (ratioMap[frame.type] || '1000 / 1500');
 
         let frameVisual = '';
         if (frame.imageUrl) {
           frameVisual = `
-            <div style="aspect-ratio: ${targetRatio};" class="h-72 sm:h-80 w-auto max-w-full rounded-2xl overflow-hidden shadow-lg bg-zinc-900 flex items-center justify-center">
+            <div style="aspect-ratio: ${targetRatio};" class="h-72 sm:h-80 w-auto max-w-full overflow-hidden shadow-lg bg-zinc-900 flex items-center justify-center">
               <img src="${frame.imageUrl}" alt="${frame.name}" onload="if(this.naturalWidth&&this.naturalHeight){this.style.aspectRatio=this.naturalWidth+' / '+this.naturalHeight;}" class="w-full h-full object-contain">
             </div>
           `;
@@ -874,9 +1017,9 @@
             ? `<div class="text-[8.5px] italic font-medium text-gray-600 truncate">"${STATE.guest.greeting}"</div>`
             : '';
           frameVisual = `
-            <div style="aspect-ratio: ${targetRatio};" class="h-72 sm:h-80 w-auto max-w-full rounded-2xl bg-white p-3.5 shadow-lg border border-black/10 flex flex-col justify-between">
-              <div class="w-full aspect-square rounded-lg bg-zinc-700/85"></div>
-              <div class="pt-1.5 text-center space-y-0.5">
+            <div style="aspect-ratio: ${targetRatio};" class="h-72 sm:h-80 w-auto max-w-full bg-white ${isStory916 ? 'px-2.5 pt-7 pb-4' : 'px-2.5 pt-6 pb-3'} shadow-lg border border-black/10 flex flex-col justify-between">
+              <div class="flex-1 w-full bg-zinc-700/85"></div>
+              <div class="pt-2 text-center space-y-0.5">
                 <div class="text-[11px] font-extrabold tracking-tight text-brand-dark truncate">${STATE.guest.name || 'NAMA TAMU'}</div>
                 ${greetingHtml}
                 <div class="text-[8.5px] font-bold text-brand-blue truncate">${STATE.settings.watermarkText || '#SnapVibeEvent2026'}</div>
@@ -888,10 +1031,10 @@
             ? `<div class="text-[7.5px] italic font-medium text-gray-600 truncate">"${STATE.guest.greeting}"</div>`
             : '';
           frameVisual = `
-            <div style="aspect-ratio: ${targetRatio};" class="h-72 sm:h-80 w-auto max-w-full rounded-2xl bg-white p-3 shadow-lg border border-black/10 flex flex-col justify-between gap-2">
-              <div class="flex-1 w-full rounded-md bg-zinc-700/85"></div>
-              <div class="flex-1 w-full rounded-md bg-zinc-700/85"></div>
-              <div class="text-center pt-0.5 space-y-0.5">
+            <div style="aspect-ratio: ${targetRatio};" class="h-72 sm:h-80 w-auto max-w-full bg-white ${isStory916 ? 'px-2.5 pt-6 pb-3.5 gap-2' : 'px-3 pt-5 pb-3 gap-2'} shadow-lg border border-black/10 flex flex-col justify-between">
+              <div class="flex-1 w-full bg-zinc-700/85"></div>
+              <div class="flex-1 w-full bg-zinc-700/85"></div>
+              <div class="text-center pt-1 space-y-0.5">
                 <div class="text-[9.5px] font-extrabold tracking-tight text-brand-dark truncate">${STATE.guest.name || 'NAMA TAMU'}</div>
                 ${greetingHtml}
                 <div class="text-[8px] font-bold text-brand-blue truncate">${STATE.settings.watermarkText || '#SnapVibeEvent2026'}</div>
@@ -903,11 +1046,11 @@
             ? `<div class="text-[7px] italic font-medium text-gray-600 truncate">"${STATE.guest.greeting}"</div>`
             : '';
           frameVisual = `
-            <div style="aspect-ratio: ${targetRatio};" class="h-72 sm:h-80 w-auto max-w-full rounded-2xl bg-white p-2.5 shadow-lg border border-black/10 flex flex-col justify-between gap-1.5">
-              <div class="flex-1 w-full rounded-sm bg-zinc-700/85"></div>
-              <div class="flex-1 w-full rounded-sm bg-zinc-700/85"></div>
-              <div class="flex-1 w-full rounded-sm bg-zinc-700/85"></div>
-              <div class="text-center pt-0.5 space-y-0.5">
+            <div style="aspect-ratio: ${targetRatio};" class="h-72 sm:h-80 w-auto max-w-full bg-white ${isStory916 ? 'px-2.5 pt-5 pb-3 gap-1.5' : 'px-2.5 pt-5 pb-3 gap-2'} shadow-lg border border-black/10 flex flex-col justify-between">
+              <div class="flex-1 w-full bg-zinc-700/85"></div>
+              <div class="flex-1 w-full bg-zinc-700/85"></div>
+              <div class="flex-1 w-full bg-zinc-700/85"></div>
+              <div class="text-center pt-1 space-y-0.5">
                 <div class="text-[9px] font-extrabold tracking-tight text-brand-dark truncate">${STATE.guest.name || 'NAMA TAMU'}</div>
                 ${greetingHtml}
                 <div class="text-[7.5px] font-bold text-brand-blue truncate">${STATE.settings.watermarkText || '#SnapVibeEvent2026'}</div>
@@ -916,7 +1059,8 @@
           `;
         }
 
-        const captionUpper = `${frame.name} (${frame.photoCount} FOTO)`.toUpperCase();
+        const sizeBadge = isStory916 ? ' • STORY 9:16' : '';
+        const captionUpper = `${frame.name} (${frame.photoCount} FOTO${sizeBadge})`.toUpperCase();
 
         return `
           <div data-frame-id="${frame.id}" data-frame-index="${index}" onclick="selectFrame('${frame.id}', this)" class="frame-carousel-card cursor-pointer px-2 py-2 flex flex-col items-center justify-center gap-3 select-none">
@@ -1311,8 +1455,27 @@
       const frame = STATE.guest.selectedFrame;
       if (!box || !frame) return;
 
-      const isSquareSlot = frame.type === 'polaroid' || frame.photoCount === 1;
-      box.style.aspectRatio = isSquareSlot ? '1 / 1' : '4 / 3';
+      const aspect = getSlotAspectRatio(frame);
+      if (aspect < 1) {
+        box.style.aspectRatio = '3 / 4';
+      } else {
+        box.style.aspectRatio = '4 / 3';
+      }
+    }
+
+    function getSlotAspectRatio(frame) {
+      if (!frame) return 4 / 3;
+      const isStory916 = STATE.settings.frameLayoutSize === 'story-9-16';
+      const count = frame.type === 'polaroid' ? 1 : (frame.type === '4r' ? 2 : (frame.photoCount || 3));
+
+      if (isStory916) {
+        if (count === 1) return 3 / 4;
+        if (count === 2) return 4 / 3;
+        return 16 / 10;
+      }
+
+      if (frame.type === 'polaroid' || count === 1) return 4 / 5;
+      return 4 / 3;
     }
 
     function renderCaptureSlots() {
@@ -1387,16 +1550,17 @@
     }
 
     function captureSingleFrame() {
-      triggerScreenFlashPreview();
       const video = document.getElementById('camera-video');
-      const vidW = video.videoWidth || 1280;
-      const vidH = video.videoHeight || 720;
+      if (!video || !video.videoWidth || !video.videoHeight) {
+        showToast('Kamera belum siap, silakan coba lagi.', 'warning');
+        return;
+      }
 
       const frame = STATE.guest.selectedFrame;
       const slotAspect = getSlotAspectRatio(frame);
-
       const tempCanvas = document.createElement('canvas');
-      const baseSize = 1080;
+      const baseSize = 1200;
+
       if (slotAspect >= 1) {
         tempCanvas.width = baseSize;
         tempCanvas.height = Math.round(baseSize / slotAspect);
@@ -1404,8 +1568,8 @@
         tempCanvas.width = Math.round(baseSize * slotAspect);
         tempCanvas.height = baseSize;
       }
-      const ctx = tempCanvas.getContext('2d');
 
+      const ctx = tempCanvas.getContext('2d');
       const filterMap = {
         normal: 'none',
         bw: 'grayscale(100%) contrast(120%)',
@@ -1418,46 +1582,76 @@
         ctx.translate(tempCanvas.width, 0);
         ctx.scale(-1, 1);
       }
-      drawCoverImage(ctx, video, 0, 0, tempCanvas.width, tempCanvas.height, vidW, vidH);
 
+      drawCoverImage(ctx, video, 0, 0, tempCanvas.width, tempCanvas.height);
+
+      triggerScreenFlashPreview();
       STATE.guest.capturedPhotos.push(tempCanvas.toDataURL('image/png'));
       renderCaptureSlots();
+      updateNativeStepIndicator();
 
-      if (STATE.guest.capturedPhotos.length >= STATE.guest.selectedFrame.photoCount) {
+      if (STATE.guest.capturedPhotos.length >= frame.photoCount) {
         setTimeout(() => {
           finalizeAndPrintPhoto();
-        }, 650);
+        }, 550);
       }
     }
 
-    function getSlotAspectRatio(frame) {
-      if (!frame) return 1;
-      if (frame.type === 'polaroid' || frame.photoCount === 1) {
-        return 1;
-      }
-      return 4 / 3;
-    }
-
-    function drawCoverImage(ctx, source, dx, dy, dw, dh, srcWOverride = null, srcHOverride = null) {
-      const srcW = srcWOverride || source.videoWidth || source.naturalWidth || source.width;
-      const srcH = srcHOverride || source.videoHeight || source.naturalHeight || source.height;
+    function drawCoverImage(ctx, img, x, y, w, h) {
+      const srcW = img.videoWidth || img.naturalWidth || img.width;
+      const srcH = img.videoHeight || img.naturalHeight || img.height;
       if (!srcW || !srcH) return;
 
-      const srcAspect = srcW / srcH;
-      const dstAspect = dw / dh;
+      const srcRatio = srcW / srcH;
+      const dstRatio = w / h;
+      let drawW = srcW;
+      let drawH = srcH;
+      let offsetX = 0;
+      let offsetY = 0;
 
-      let sx = 0, sy = 0, sWidth = srcW, sHeight = srcH;
-      if (srcAspect > dstAspect) {
-        sHeight = srcH;
-        sWidth = srcH * dstAspect;
-        sx = (srcW - sWidth) / 2;
+      if (srcRatio > dstRatio) {
+        drawW = srcH * dstRatio;
+        offsetX = (srcW - drawW) / 2;
       } else {
-        sWidth = srcW;
-        sHeight = srcW / dstAspect;
-        sy = (srcH - sHeight) / 2;
+        drawH = srcW / dstRatio;
+        offsetY = (srcH - drawH) / 2;
       }
 
-      ctx.drawImage(source, sx, sy, sWidth, sHeight, dx, dy, dw, dh);
+      ctx.drawImage(img, offsetX, offsetY, drawW, drawH, x, y, w, h);
+    }
+
+    function drawWrappedCenteredText(ctx, text, centerX, startY, maxWidth, lineHeight, maxLines = 2) {
+      if (!text) return startY;
+      const words = String(text).split(/\s+/);
+      const lines = [];
+      let currentLine = '';
+
+      for (let i = 0; i < words.length; i++) {
+        const testLine = currentLine ? `${currentLine} ${words[i]}` : words[i];
+        if (ctx.measureText(testLine).width <= maxWidth) {
+          currentLine = testLine;
+        } else {
+          if (currentLine) lines.push(currentLine);
+          currentLine = words[i];
+        }
+      }
+      if (currentLine) lines.push(currentLine);
+
+      const finalLines = lines.slice(0, maxLines);
+      if (lines.length > maxLines && finalLines.length > 0) {
+        let last = finalLines[finalLines.length - 1];
+        while (last.length > 3 && ctx.measureText(last + '...').width > maxWidth) {
+          last = last.slice(0, -1);
+        }
+        finalLines[finalLines.length - 1] = last + '...';
+      }
+
+      let y = startY;
+      for (let i = 0; i < finalLines.length; i++) {
+        ctx.fillText(finalLines[i], centerX, y);
+        y += lineHeight;
+      }
+      return y;
     }
 
     async function finalizeAndPrintPhoto() {
@@ -1471,34 +1665,88 @@
       const frame = STATE.guest.selectedFrame;
       const photos = STATE.guest.capturedPhotos;
 
-      let width = 820;
-      let height = 1020;
-      let slots = [];
-      let footerY = 0;
-
-      if (frame.type === 'polaroid' || frame.photoCount === 1) {
-        width = 820;
-        height = 1020;
-        slots = [{ x: 70, y: 70, w: 680, h: 680 }];
-        footerY = height - 145;
-      } else if (frame.type === '4r' || frame.photoCount === 2) {
-        width = 820;
-        height = 1280;
-        slots = [
-          { x: 70, y: 65, w: 680, h: 510 },
-          { x: 70, y: 605, w: 680, h: 510 }
-        ];
-        footerY = height - 92;
-      } else {
-        width = 640;
-        height = 1520;
-        slots = [
-          { x: 60, y: 60, w: 520, h: 390 },
-          { x: 60, y: 480, w: 520, h: 390 },
-          { x: 60, y: 900, w: 520, h: 390 }
-        ];
-        footerY = height - 135;
+      let overlayImg = null;
+      if (frame.imageUrl) {
+        try {
+          overlayImg = await loadImage(frame.imageUrl, true);
+        } catch (err) {
+          console.warn('Gagal memuat overlay frame kustom:', err);
+        }
       }
+
+      const count = frame.type === 'polaroid' ? 1 : (frame.type === '4r' ? 2 : (frame.photoCount || 3));
+      const isStory916 = STATE.settings.frameLayoutSize === 'story-9-16';
+
+      let width = isStory916 ? 1080 : (count === 3 ? 600 : 1000);
+      let height = isStory916 ? 1920 : (count === 3 ? 1800 : 1500);
+
+      if (overlayImg && overlayImg.naturalWidth && overlayImg.naturalHeight) {
+        if (isStory916) {
+          width = 1080;
+          height = 1920;
+        } else {
+          width = count === 3 ? 600 : 1000;
+          height = Math.round(width * (overlayImg.naturalHeight / overlayImg.naturalWidth));
+        }
+      }
+
+      let padX = Math.round(width * 0.068);
+      let topPad = Math.round(height * 0.088);
+      let gapY = Math.round(height * 0.024);
+      let bottomReserve = Math.round(height * 0.165);
+
+      if (isStory916) {
+        if (count === 1) {
+          padX = Math.round(width * 0.068);
+          topPad = Math.round(height * 0.105);
+          bottomReserve = Math.round(height * 0.215);
+        } else if (count === 2) {
+          padX = Math.round(width * 0.072);
+          topPad = Math.round(height * 0.088);
+          gapY = Math.round(height * 0.022);
+          bottomReserve = Math.round(height * 0.165);
+        } else {
+          padX = Math.round(width * 0.082);
+          topPad = Math.round(height * 0.075);
+          gapY = Math.round(height * 0.018);
+          bottomReserve = Math.round(height * 0.155);
+        }
+      } else {
+        if (count === 1) {
+          padX = Math.round(width * 0.062);
+          topPad = Math.round(height * 0.095);
+          bottomReserve = Math.round(height * 0.22);
+        } else if (count === 2) {
+          padX = Math.round(width * 0.068);
+          topPad = Math.round(height * 0.082);
+          gapY = Math.round(height * 0.024);
+          bottomReserve = Math.round(height * 0.145);
+        } else {
+          padX = Math.round(width * 0.095);
+          topPad = Math.round(height * 0.082);
+          gapY = Math.round(height * 0.028);
+          bottomReserve = Math.round(height * 0.205);
+        }
+      }
+
+      const slotW = width - padX * 2;
+      const availablePhotoH = Math.max(240, height - topPad - bottomReserve - gapY * (count - 1));
+      const slotH = Math.floor(availablePhotoH / count);
+
+      const slots = [];
+      for (let i = 0; i < count; i++) {
+        slots.push({
+          x: padX,
+          y: topPad + i * (slotH + gapY),
+          w: slotW,
+          h: slotH
+        });
+      }
+
+      const lastSlot = slots[slots.length - 1];
+      const photoBottomY = lastSlot ? (lastSlot.y + lastSlot.h) : (height - bottomReserve);
+      const safeBottomLimit = height - Math.round(height * 0.022);
+      const footerAreaHeight = Math.max(90, safeBottomLimit - photoBottomY);
 
       canvas.width = width;
       canvas.height = height;
@@ -1506,59 +1754,55 @@
       ctx.fillStyle = '#FFFFFF';
       ctx.fillRect(0, 0, width, height);
 
-      if (!frame.imageUrl) {
-        ctx.fillStyle = '#F4F4F0';
-        ctx.fillRect(16, 16, width - 32, height - 32);
-        ctx.strokeStyle = frame.accent || '#264EE4';
-        ctx.lineWidth = 8;
-        ctx.strokeRect(24, 24, width - 48, height - 48);
-      }
-
       for (let i = 0; i < slots.length; i++) {
         if (!photos[i]) continue;
         const img = await loadImage(photos[i]);
         const s = slots[i];
-
-        ctx.save();
-        ctx.beginPath();
-        ctx.roundRect(s.x, s.y, s.w, s.h, 16);
-        ctx.clip();
         drawCoverImage(ctx, img, s.x, s.y, s.w, s.h);
-        ctx.restore();
       }
 
-      if (frame.imageUrl) {
-        try {
-          const overlayImg = await loadImage(frame.imageUrl, true);
-          ctx.drawImage(overlayImg, 0, 0, width, height);
-        } catch (err) {
-          console.warn('Gagal memuat overlay frame kustom:', err);
+      if (overlayImg) {
+        ctx.drawImage(overlayImg, 0, 0, width, height);
+      }
+
+      if (!overlayImg) {
+        const maxTextW = width - padX * 2;
+        const scaleFactor = width / 1000;
+        const nameFontSize = Math.max(22, Math.round(34 * scaleFactor));
+        const greetFontSize = Math.max(16, Math.round(22 * scaleFactor));
+        const waterFontSize = Math.max(16, Math.round(22 * scaleFactor));
+
+        const hasGreeting = Boolean(STATE.guest.greeting);
+        const totalBlockH = nameFontSize + (hasGreeting ? (greetFontSize + 12) : 0) + waterFontSize + 20;
+        let cursorY = photoBottomY + Math.max(28, Math.round((footerAreaHeight - totalBlockH) / 2)) + Math.round(nameFontSize * 0.78);
+
+        ctx.fillStyle = '#18191C';
+        ctx.textAlign = 'center';
+        ctx.font = `800 ${nameFontSize}px "Plus Jakarta Sans", sans-serif`;
+        cursorY = drawWrappedCenteredText(ctx, STATE.guest.name, width / 2, cursorY, maxTextW, nameFontSize + 6, 1);
+
+        if (hasGreeting) {
+          cursorY += 4;
+          ctx.fillStyle = '#4B5563';
+          ctx.font = `italic 500 ${greetFontSize}px "Plus Jakarta Sans", sans-serif`;
+          cursorY = drawWrappedCenteredText(ctx, `"${STATE.guest.greeting}"`, width / 2, cursorY, maxTextW, greetFontSize + 6, 2);
         }
+
+        cursorY += 4;
+        const clampedWatermarkY = Math.min(cursorY, safeBottomLimit - 6);
+        ctx.fillStyle = '#264EE4';
+        ctx.font = `700 ${waterFontSize}px "Plus Jakarta Sans", sans-serif`;
+        drawWrappedCenteredText(ctx, STATE.settings.watermarkText || '#SnapVibeEvent2026', width / 2, clampedWatermarkY, maxTextW, waterFontSize + 4, 1);
       }
-
-      ctx.fillStyle = '#18191C';
-      ctx.textAlign = 'center';
-      ctx.font = '800 30px "Plus Jakarta Sans", sans-serif';
-      ctx.fillText(STATE.guest.name, width / 2, footerY);
-
-      let nextOffsetY = footerY + 34;
-      if (STATE.guest.greeting) {
-        ctx.fillStyle = '#4B5563';
-        ctx.font = 'italic 500 20px "Plus Jakarta Sans", sans-serif';
-        ctx.fillText(`"${STATE.guest.greeting}"`, width / 2, nextOffsetY);
-        nextOffsetY += 32;
-      }
-
-      ctx.fillStyle = '#264EE4';
-      ctx.font = '700 20px "Plus Jakarta Sans", sans-serif';
-      ctx.fillText(STATE.settings.watermarkText || '#SnapVibeEvent2026', width / 2, nextOffsetY);
 
       const finalDataUrl = canvas.toDataURL('image/png');
+      STATE.guest.lastRenderedDataUrl = finalDataUrl;
+
+      // Buat versi JPEG terkompresi tinggi (kualitas 0.92) untuk unggah super cepat ke Google Drive tanpa gagal ukuran payload
+      const uploadDataUrl = canvas.toDataURL('image/jpeg', 0.92);
 
       const imgEl = document.getElementById('final-rendered-image');
       imgEl.src = finalDataUrl;
-      document.getElementById('btn-download-photo').href = finalDataUrl;
-      document.getElementById('btn-download-photo').download = `SnapVibe_${STATE.guest.name.replace(/\s+/g, '_')}.png`;
 
       const wrapper = document.getElementById('printed-photo-wrapper');
       const printDurationMap = {
@@ -1573,7 +1817,23 @@
         wrapper.classList.add('animate-print-out');
       });
 
-      document.getElementById('print-status-text').textContent = 'Mencetak & Menyimpan ke Google Drive...';
+      // OPTIMISTIC UI: Langsung tampilkan hasil cetak & masukkan ke galeri lokal secara instan
+      const optimisticId = 'OPT-' + Date.now();
+      const optimisticEntry = {
+        id: optimisticId,
+        timestamp: 'Baru saja',
+        guestName: STATE.guest.name,
+        greetingMessage: STATE.guest.greeting,
+        frameType: frame.name,
+        filterUsed: STATE.guest.selectedFilter,
+        imageUrl: finalDataUrl,
+        _optimistic: true
+      };
+
+      STATE.gallery.unshift(optimisticEntry);
+      applySettingsToUI();
+
+      document.getElementById('print-status-text').textContent = 'Mencetak & Menyinkronkan ke Galeri...';
       navigateTo('view-print-result');
 
       const payload = {
@@ -1581,38 +1841,193 @@
         greetingMessage: STATE.guest.greeting,
         frameName: frame.name,
         filterUsed: STATE.guest.selectedFilter,
-        imageBase64: finalDataUrl
+        imageBase64: uploadDataUrl
       };
 
+      // BACKGROUND SYNC: Simpan ke Google Drive di latar belakang tanpa memblokir interaksi tamu
       if (isGAS || (GAS_WEBAPP_URL && GAS_WEBAPP_URL.indexOf('http') === 0)) {
-        try {
-          const res = await callBackend('saveCapturedPhoto', payload);
-          document.getElementById('print-status-text').textContent = 'Tersimpan di Galeri!';
-          if (res && res.photo) {
-            STATE.gallery.unshift(res.photo);
-            saveCachedAppData();
-            applySettingsToUI();
-          }
-          showToast('Foto berhasil disimpan ke Google Drive!', 'success');
-        } catch (err) {
-          document.getElementById('print-status-text').textContent = 'Cetak Selesai (Simpan Lokal)';
-          showToast('Gagal mengunggah ke Drive: ' + err.message, 'warning');
-        }
+        syncCapturedPhotoWithRetry(optimisticId, payload, finalDataUrl);
       } else {
         setTimeout(() => {
-          document.getElementById('print-status-text').textContent = 'Cetak Selesai! (Mode Preview)';
-          STATE.gallery.unshift({
-            id: 'LOC-' + Date.now(),
-            timestamp: 'Baru saja',
-            guestName: STATE.guest.name,
-            greetingMessage: STATE.guest.greeting,
-            frameType: frame.name,
-            filterUsed: STATE.guest.selectedFilter,
-            imageUrl: finalDataUrl
-          });
-          applySettingsToUI();
-        }, 2000);
+          const idx = STATE.gallery.findIndex(item => item.id === optimisticId);
+          if (idx !== -1) delete STATE.gallery[idx]._optimistic;
+          const statusEl = document.getElementById('print-status-text');
+          if (statusEl) statusEl.textContent = 'Cetak Selesai! (Mode Preview)';
+        }, 900);
       }
+    }
+
+    async function syncCapturedPhotoWithRetry(optimisticId, payload, fallbackDataUrl, attempt = 1) {
+      const statusEl = document.getElementById('print-status-text');
+      try {
+        const res = await callBackend('saveCapturedPhoto', payload);
+        if (res && res.photo) {
+          const idx = STATE.gallery.findIndex(item => item.id === optimisticId);
+          if (idx !== -1) {
+            STATE.gallery[idx] = res.photo;
+          } else {
+            STATE.gallery.unshift(res.photo);
+          }
+          saveCachedAppData();
+          applySettingsToUI();
+        }
+        if (statusEl) statusEl.textContent = 'Tersimpan di Galeri!';
+        showToast('Foto berhasil tersimpan di Galeri & Google Drive!', 'success');
+      } catch (err) {
+        if (attempt < 2) {
+          // Coba ulang otomatis 1x dengan kompresi lebih ringan jika jaringan lambat
+          const lighterPayload = { ...payload };
+          try {
+            const img = await loadImage(fallbackDataUrl);
+            const c = document.createElement('canvas');
+            const scale = 0.8;
+            c.width = Math.round(img.width * scale);
+            c.height = Math.round(img.height * scale);
+            c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+            lighterPayload.imageBase64 = c.toDataURL('image/jpeg', 0.85);
+          } catch (e) {}
+          return syncCapturedPhotoWithRetry(optimisticId, lighterPayload, fallbackDataUrl, attempt + 1);
+        }
+
+        const idx = STATE.gallery.findIndex(item => item.id === optimisticId);
+        if (idx !== -1) delete STATE.gallery[idx]._optimistic;
+        if (statusEl) statusEl.textContent = 'Cetak Selesai (Tersimpan di Perangkat)';
+        showToast('Koneksi lambat: Foto tetap aman untuk diunduh langsung.', 'warning');
+      }
+    }
+
+    // FITUR UNDUH FOTO INSTAN & ANDAL (MENDUKUNG DATA URL, BLOB, DAN GOOGLE DRIVE URL DI IFRAME/HP)
+    async function triggerInstantImageDownload(imageSrc, guestName = 'Tamu') {
+      if (!imageSrc) {
+        showToast('Gambar belum tersedia untuk diunduh.', 'warning');
+        return;
+      }
+
+      const safeName = (guestName || 'Tamu').replace(/[^a-zA-Z0-9_-]/g, '_');
+      const fileName = `Photobooth_${safeName}.png`;
+
+      try {
+        let blob = null;
+        if (imageSrc.startsWith('data:')) {
+          const res = await fetch(imageSrc);
+          blob = await res.blob();
+        } else {
+          try {
+            const img = await loadImage(imageSrc, true);
+            const tempCanvas = document.createElement('canvas');
+            tempCanvas.width = img.naturalWidth || 1000;
+            tempCanvas.height = img.naturalHeight || 1500;
+            tempCanvas.getContext('2d').drawImage(img, 0, 0);
+            blob = await new Promise(resolve => tempCanvas.toBlob(resolve, 'image/png'));
+          } catch (corsErr) {
+            // Fallback ke direct download Google Drive jika CORS dibatasi browser
+            const driveMatch = imageSrc.match(/\/d\/([^=/]+)/);
+            const directDownloadUrl = driveMatch
+              ? `https://drive.google.com/uc?export=download&id=${driveMatch[1]}`
+              : imageSrc;
+            window.open(directDownloadUrl, '_blank', 'noopener');
+            showToast('Membuka unduhan foto...', 'info');
+            return;
+          }
+        }
+
+        const blobUrl = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = blobUrl;
+        link.download = fileName;
+        link.rel = 'noopener';
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+
+        setTimeout(() => URL.revokeObjectURL(blobUrl), 10000);
+        showToast('Foto berhasil diunduh ke perangkat!', 'success');
+      } catch (err) {
+        window.open(imageSrc, '_blank', 'noopener');
+        showToast('Silakan tekan lama pada gambar untuk menyimpan.', 'info');
+      }
+    }
+
+    function downloadFinalPhoto() {
+      const src = STATE.guest.lastRenderedDataUrl || document.getElementById('final-rendered-image').src;
+      triggerInstantImageDownload(src, STATE.guest.name || 'Tamu');
+    }
+
+    function downloadModalPhoto() {
+      if (!STATE.activeModalPhoto) return;
+      triggerInstantImageDownload(STATE.activeModalPhoto.imageUrl, STATE.activeModalPhoto.guestName || 'Tamu');
+    }
+
+    // FITUR SHARE BAWAAN HP (navigator.share) UNTUK WA / IG STORY
+    async function shareImageFileFromUrl(imageSrc, guestName = 'Tamu') {
+      if (!imageSrc) {
+        showToast('Gambar belum tersedia untuk dibagikan.', 'warning');
+        return;
+      }
+
+      const safeName = (guestName || 'Tamu').replace(/[^a-zA-Z0-9_-]/g, '_');
+      const fileName = `Photobooth_${safeName}.png`;
+      const shareTitle = STATE.settings.eventTitle || 'Virtual Photobooth';
+      const shareText = `${STATE.settings.watermarkText || '#SnapVibeEvent2026'} - Momen seru ${guestName}!`;
+
+      try {
+        let blob;
+        if (imageSrc.startsWith('data:')) {
+          const res = await fetch(imageSrc);
+          blob = await res.blob();
+        } else {
+          // Render ke canvas terlebih dahulu agar aman dari CORS Google Drive saat membuat File blob
+          const img = await loadImage(imageSrc, true);
+          const tempCanvas = document.createElement('canvas');
+          tempCanvas.width = img.naturalWidth || 1000;
+          tempCanvas.height = img.naturalHeight || 1500;
+          const ctx = tempCanvas.getContext('2d');
+          ctx.drawImage(img, 0, 0);
+          blob = await new Promise(resolve => tempCanvas.toBlob(resolve, 'image/png'));
+        }
+
+        const file = new File([blob], fileName, { type: 'image/png' });
+
+        if (navigator.canShare && navigator.canShare({ files: [file] }) && navigator.share) {
+          await navigator.share({
+            files: [file],
+            title: shareTitle,
+            text: shareText
+          });
+          return;
+        }
+
+        if (navigator.share && !imageSrc.startsWith('data:')) {
+          await navigator.share({
+            title: shareTitle,
+            text: shareText,
+            url: imageSrc
+          });
+          return;
+        }
+
+        // Fallback otomatis mengunduh file jika browser desktop/lama tidak mendukung Web Share API
+        const link = document.createElement('a');
+        link.href = URL.createObjectURL(blob);
+        link.download = fileName;
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        showToast('Browser tidak mendukung Share langsung, foto otomatis diunduh.', 'info');
+      } catch (err) {
+        if (err && err.name === 'AbortError') return;
+        showToast('Gagal membagikan foto. Silakan gunakan tombol Unduh.', 'warning');
+      }
+    }
+
+    function shareFinalPhoto() {
+      const src = STATE.guest.lastRenderedDataUrl || document.getElementById('final-rendered-image').src;
+      shareImageFileFromUrl(src, STATE.guest.name || 'Tamu');
+    }
+
+    function shareModalPhoto() {
+      if (!STATE.activeModalPhoto) return;
+      shareImageFileFromUrl(STATE.activeModalPhoto.imageUrl, STATE.activeModalPhoto.guestName || 'Tamu');
     }
 
     function loadImage(src, crossOrigin = false) {
@@ -1626,6 +2041,7 @@
     }
 
     function openGallery() {
+      updateGalleryFrameFilterOptions();
       renderGalleryGrid();
       navigateTo('view-gallery');
     }
@@ -1673,9 +2089,110 @@
       }
     }
 
+    async function changeAdminPasswordAction() {
+      const oldInput = document.getElementById('admin-old-password');
+      const newInput = document.getElementById('admin-new-password');
+      const currentPassword = oldInput ? oldInput.value.trim() : '';
+      const newPassword = newInput ? newInput.value.trim() : '';
+
+      if (!currentPassword || !newPassword) {
+        showToast('Isi kata sandi lama dan kata sandi baru!', 'warning');
+        return;
+      }
+      if (newPassword.length < 4) {
+        showToast('Kata sandi baru minimal 4 karakter.', 'warning');
+        return;
+      }
+
+      const btn = document.getElementById('btn-change-password');
+      btn.disabled = true;
+      btn.textContent = 'Memperbarui...';
+
+      if (isGAS || (GAS_WEBAPP_URL && GAS_WEBAPP_URL.indexOf('http') === 0)) {
+        try {
+          await callBackend('changeAdminPassword', { currentPassword, newPassword });
+          if (oldInput) oldInput.value = '';
+          if (newInput) newInput.value = '';
+          showToast('Kata sandi admin berhasil diperbarui di PropertiesService!', 'success');
+        } catch (err) {
+          showToast(err.message, 'warning');
+        } finally {
+          btn.disabled = false;
+          btn.innerHTML = '<i data-lucide="shield-alert" class="w-3.5 h-3.5 text-brand-lime"></i><span>Perbarui Kata Sandi Admin</span>';
+          lucide.createIcons();
+        }
+      } else {
+        btn.disabled = false;
+        btn.innerHTML = '<i data-lucide="shield-alert" class="w-3.5 h-3.5 text-brand-lime"></i><span>Perbarui Kata Sandi Admin</span>';
+        lucide.createIcons();
+        if (oldInput) oldInput.value = '';
+        if (newInput) newInput.value = '';
+        showToast('Fitur ubah sandi aktif setelah deploy ke Google Apps Script.', 'info');
+      }
+    }
+
+    function updateGalleryFrameFilterOptions() {
+      const select = document.getElementById('gallery-frame-filter');
+      if (!select) return;
+      const previousVal = select.value || 'all';
+
+      const frameNamesSet = new Set();
+      getAllAvailableFrames().forEach(f => {
+        if (f && f.name) frameNamesSet.add(f.name);
+      });
+      STATE.gallery.forEach(item => {
+        if (item && item.frameType) frameNamesSet.add(item.frameType);
+      });
+
+      const optionsHtml = ['<option value="all">Semua Jenis Bingkai</option>'];
+      Array.from(frameNamesSet).forEach(name => {
+        const escaped = name.replace(/"/g, '&quot;');
+        optionsHtml.push(`<option value="${escaped}">${escaped}</option>`);
+      });
+
+      select.innerHTML = optionsHtml.join('');
+      if (Array.from(frameNamesSet).includes(previousVal)) {
+        select.value = previousVal;
+      } else {
+        select.value = 'all';
+      }
+    }
+
+    function resetGalleryFilters() {
+      const searchEl = document.getElementById('gallery-search-input');
+      const frameEl = document.getElementById('gallery-frame-filter');
+      if (searchEl) searchEl.value = '';
+      if (frameEl) frameEl.value = 'all';
+      renderGalleryGrid();
+    }
+
     function renderGalleryGrid() {
       const grid = document.getElementById('gallery-grid');
       if (!grid) return;
+
+      const isAdmin = STATE.role === 'admin';
+      const adminBadge = document.getElementById('gallery-admin-badge');
+      if (adminBadge) {
+        adminBadge.classList.toggle('hidden', !isAdmin);
+      }
+
+      const searchEl = document.getElementById('gallery-search-input');
+      const frameFilterEl = document.getElementById('gallery-frame-filter');
+      const query = searchEl ? searchEl.value.trim().toLowerCase() : '';
+      const selectedFrameType = frameFilterEl ? frameFilterEl.value : 'all';
+
+      const filteredGallery = STATE.gallery.filter(item => {
+        const matchFrame = selectedFrameType === 'all' || String(item.frameType || '') === selectedFrameType;
+        const nameStr = String(item.guestName || '').toLowerCase();
+        const greetStr = String(item.greetingMessage || '').toLowerCase();
+        const matchQuery = !query || nameStr.includes(query) || greetStr.includes(query);
+        return matchFrame && matchQuery;
+      });
+
+      const countEl = document.getElementById('gallery-filtered-count');
+      if (countEl) {
+        countEl.textContent = `${filteredGallery.length} Foto`;
+      }
 
       if (STATE.gallery.length === 0) {
         grid.innerHTML = `
@@ -1691,34 +2208,138 @@
         return;
       }
 
-      grid.innerHTML = STATE.gallery.map((item, idx) => `
-        <div onclick="openPhotoModal(${idx})" class="group cursor-pointer rounded-[22px] bg-white text-brand-dark p-2.5 shadow-soft hover:-translate-y-1 transition-all flex flex-col justify-between">
-          <div class="aspect-[4/5] rounded-2xl overflow-hidden bg-brand-bg mb-2.5 relative p-1.5 flex items-center justify-center">
-            <img src="${item.imageUrl}" loading="lazy" alt="${item.guestName}" class="w-full h-full object-contain group-hover:scale-105 transition duration-300 rounded-xl">
-            <span class="absolute bottom-2 right-2 px-2 py-0.5 rounded-full bg-black/65 text-white text-[10px] font-semibold backdrop-blur-sm">
-              ${item.frameType}
-            </span>
+      if (filteredGallery.length === 0) {
+        grid.innerHTML = `
+          <div class="col-span-full rounded-[24px] bg-white text-brand-dark p-10 text-center shadow-soft">
+            <div class="w-14 h-14 rounded-full bg-brand-bg mx-auto flex items-center justify-center mb-3">
+              <i data-lucide="search-x" class="w-6 h-6 text-brand-muted"></i>
+            </div>
+            <h3 class="font-bold text-base">Foto Tidak Ditemukan</h3>
+            <p class="text-xs text-brand-muted mt-1">Tidak ada hasil yang cocok dengan kata kunci atau filter bingkai tersebut.</p>
           </div>
-          <div class="px-1">
-            <p class="font-extrabold text-xs truncate">${item.guestName}</p>
-            <p class="text-[11px] text-brand-muted truncate italic">${item.greetingMessage ? '"' + item.greetingMessage + '"' : item.timestamp}</p>
+        `;
+        lucide.createIcons();
+        return;
+      }
+
+      grid.innerHTML = filteredGallery.map(item => {
+        const safeName = (item.guestName || 'Tamu').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        const safeFrame = (item.frameType || 'Bingkai').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        const adminDeleteBtn = isAdmin ? `
+          <button type="button" onclick="event.stopPropagation(); deleteGalleryPhotoAction('${item.id}')" title="Hapus Foto Ini"
+            class="absolute top-2 right-2 z-10 w-8 h-8 rounded-full bg-red-600/95 text-white shadow-md flex items-center justify-center hover:bg-red-700 active:scale-90 transition">
+            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+          </button>
+        ` : '';
+
+        return `
+          <div onclick="openPhotoModal('${item.id}')" class="group relative rounded-[22px] bg-white text-brand-dark p-2.5 shadow-soft border border-black/5 cursor-pointer hover:-translate-y-1 transition flex flex-col justify-between">
+            ${adminDeleteBtn}
+            <div class="aspect-[3/4] w-full rounded-2xl overflow-hidden bg-brand-bg flex items-center justify-center">
+              <img src="${item.imageUrl}" alt="${safeName}" loading="lazy" class="w-full h-full object-contain group-hover:scale-105 transition duration-300">
+            </div>
+            <div class="pt-2.5 px-1 space-y-0.5">
+              <p class="text-xs font-extrabold truncate">${safeName}</p>
+              <div class="flex items-center justify-between gap-1 text-[10px] text-brand-muted">
+                <span class="truncate">${safeFrame}</span>
+                <span class="shrink-0">${item.timestamp || ''}</span>
+              </div>
+            </div>
           </div>
-        </div>
-      `).join('');
+        `;
+      }).join('');
+
+      lucide.createIcons();
     }
 
-    function openPhotoModal(index) {
-      const item = STATE.gallery[index];
+    function openPhotoModal(photoId) {
+      const item = STATE.gallery.find(p => String(p.id) === String(photoId));
       if (!item) return;
-      document.getElementById('modal-guest-name').textContent = item.guestName;
-      document.getElementById('modal-guest-meta').textContent = `${item.greetingMessage ? '"' + item.greetingMessage + '" • ' : ''}${item.timestamp}`;
+
+      STATE.activeModalPhoto = item;
+      document.getElementById('modal-guest-name').textContent = item.guestName || 'Tamu Acara';
+      document.getElementById('modal-guest-meta').textContent = `${item.frameType || ''} • ${item.timestamp || ''}`;
       document.getElementById('modal-photo-img').src = item.imageUrl;
-      document.getElementById('modal-download-btn').href = item.imageUrl;
+
+      const delBtn = document.getElementById('modal-delete-btn');
+      if (delBtn) {
+        delBtn.classList.toggle('hidden', STATE.role !== 'admin');
+      }
+
       document.getElementById('photo-modal').classList.remove('hidden');
+      lucide.createIcons();
     }
 
     function closePhotoModal() {
+      STATE.activeModalPhoto = null;
       document.getElementById('photo-modal').classList.add('hidden');
+    }
+
+    async function deleteModalPhotoAction() {
+      if (!STATE.activeModalPhoto) return;
+      const targetId = STATE.activeModalPhoto.id;
+      closePhotoModal();
+      await deleteGalleryPhotoAction(targetId);
+    }
+
+    async function deleteGalleryPhotoAction(photoId) {
+      if (STATE.role !== 'admin') return;
+      const item = STATE.gallery.find(p => String(p.id) === String(photoId));
+      const label = item ? item.guestName : 'foto ini';
+
+      if (!confirm(`Hapus foto milik "${label}" secara permanen dari Galeri & Google Drive?`)) {
+        return;
+      }
+
+      // Optimistic UI: langsung hapus dari tampilan galeri secara instan
+      const backupGallery = [...STATE.gallery];
+      STATE.gallery = STATE.gallery.filter(p => String(p.id) !== String(photoId));
+      saveCachedAppData();
+      applySettingsToUI();
+
+      if (isGAS || (GAS_WEBAPP_URL && GAS_WEBAPP_URL.indexOf('http') === 0)) {
+        try {
+          await callBackend('deleteGalleryPhoto', { photoId });
+          showToast('Foto berhasil dihapus dari Galeri & Drive!', 'success');
+        } catch (err) {
+          STATE.gallery = backupGallery;
+          saveCachedAppData();
+          applySettingsToUI();
+          showToast('Gagal menghapus foto: ' + err.message, 'warning');
+        }
+      } else {
+        showToast('Foto dihapus (Preview Lokal)', 'info');
+      }
+    }
+
+    function updateFrameUploadDimensionHint() {
+      const checkedLayoutRadio = document.querySelector('input[name="admin-frame-layout-size"]:checked');
+      const layoutMode = checkedLayoutRadio ? checkedLayoutRadio.value : (STATE.settings.frameLayoutSize || 'original');
+      const frameLayoutSelect = document.getElementById('custom-frame-layout');
+      const selectedType = frameLayoutSelect ? frameLayoutSelect.value.split('|')[0] : 'polaroid';
+
+      const badgeEl = document.getElementById('frame-upload-mode-badge');
+      const hintEl = document.getElementById('frame-upload-dimension-hint');
+      if (!badgeEl || !hintEl) return;
+
+      if (layoutMode === 'story-9-16') {
+        badgeEl.textContent = 'Portrait 9:16';
+        badgeEl.className = 'px-2 py-0.5 rounded-full bg-brand-lime text-brand-dark text-[10px] font-extrabold uppercase shrink-0';
+        const slotDesc = selectedType === 'strip'
+          ? '3 foto vertikal'
+          : (selectedType === '4r' ? '2 foto bertumpuk' : '1 foto portrait besar');
+        hintEl.innerHTML = `Rekomendasi ukuran sesuai mode aktif (<strong>Portrait 9:16 Insta Story</strong>): unggah PNG <strong>1080 × 1920 px</strong> (rasio 9:16) dengan area transparan untuk <strong>${slotDesc}</strong>.`;
+      } else {
+        badgeEl.textContent = 'Size Original';
+        badgeEl.className = 'px-2 py-0.5 rounded-full bg-brand-blue/10 text-brand-blue text-[10px] font-extrabold uppercase shrink-0';
+        if (selectedType === 'strip') {
+          hintEl.innerHTML = `Rekomendasi ukuran sesuai mode aktif (<strong>Size Original • Photo Strip</strong>): unggah PNG <strong>600 × 1800 px</strong> (rasio 1:3) dengan 3 lubang foto transparan.`;
+        } else if (selectedType === '4r') {
+          hintEl.innerHTML = `Rekomendasi ukuran sesuai mode aktif (<strong>Size Original • 4R Duo</strong>): unggah PNG <strong>1000 × 1500 px</strong> (rasio 2:3) dengan 2 lubang foto transparan.`;
+        } else {
+          hintEl.innerHTML = `Rekomendasi ukuran sesuai mode aktif (<strong>Size Original • Polaroid / 4R</strong>): unggah PNG <strong>1000 × 1500 px</strong> (rasio 2:3) dengan 1 lubang foto transparan.`;
+        }
+      }
     }
 
     function populateAdminForm() {
@@ -1734,6 +2355,11 @@
 
       const radios = document.querySelectorAll('input[name="admin-theme"]');
       radios.forEach(r => { r.checked = (r.value === s.themeMode); });
+
+      const layoutSizeRadios = document.querySelectorAll('input[name="admin-frame-layout-size"]');
+      const currentLayoutSize = s.frameLayoutSize || 'original';
+      layoutSizeRadios.forEach(r => { r.checked = (r.value === currentLayoutSize); });
+      updateFrameUploadDimensionHint();
 
       const bgPreviewBox = document.getElementById('admin-bg-preview-box');
       const bgPreviewImg = document.getElementById('admin-bg-preview-img');
@@ -1752,29 +2378,38 @@
     async function saveAdminSettingsAction() {
       const checkedRadio = document.querySelector('input[name="admin-theme"]:checked');
       const selectedTheme = checkedRadio ? checkedRadio.value : (STATE.settings.themeBgUrl ? 'custom-image' : 'light-vibrant');
+      const checkedLayoutRadio = document.querySelector('input[name="admin-frame-layout-size"]:checked');
+      const selectedLayoutSize = checkedLayoutRadio ? checkedLayoutRadio.value : (STATE.settings.frameLayoutSize || 'original');
       const newSettings = {
         eventTitle: document.getElementById('admin-event-title').value.trim(),
         eventSubtitle: document.getElementById('admin-event-sub').value.trim(),
         watermarkText: document.getElementById('admin-watermark').value.trim(),
+        frameLayoutSize: selectedLayoutSize,
         themeMode: selectedTheme,
         activeFilter: document.getElementById('admin-default-filter').value,
         allowGuestFilter: document.getElementById('admin-allow-guest-filter').checked ? 'true' : 'false'
       };
 
+      // Optimistic UI: terapkan pengaturan langsung tanpa menunggu server
+      const prevSettings = { ...STATE.settings };
+      STATE.settings = { ...STATE.settings, ...newSettings };
+      saveCachedAppData();
+      applySettingsToUI();
+
       const btn = document.getElementById('btn-save-settings');
       btn.disabled = true;
-      btn.textContent = 'Menyimpan...';
+      btn.textContent = 'Menyinkronkan...';
 
       if (isGAS || (GAS_WEBAPP_URL && GAS_WEBAPP_URL.indexOf('http') === 0)) {
         try {
           await callBackend('saveAdminSettings', newSettings);
           btn.disabled = false;
           btn.textContent = 'Simpan Pengaturan Tampilan';
-          STATE.settings = { ...STATE.settings, ...newSettings };
-          saveCachedAppData();
-          applySettingsToUI();
           showToast('Pengaturan berhasil disimpan & diterapkan!', 'success');
         } catch (err) {
+          STATE.settings = prevSettings;
+          saveCachedAppData();
+          applySettingsToUI();
           btn.disabled = false;
           btn.textContent = 'Simpan Pengaturan Tampilan';
           showToast('Gagal menyimpan: ' + err.message, 'warning');
@@ -1782,9 +2417,57 @@
       } else {
         btn.disabled = false;
         btn.textContent = 'Simpan Pengaturan Tampilan';
-        STATE.settings = { ...STATE.settings, ...newSettings };
-        applySettingsToUI();
         showToast('Pengaturan diterapkan (Preview Lokal)', 'success');
+      }
+    }
+
+    function toggleResetSettingsConfirm(show) {
+      const box = document.getElementById('reset-settings-confirm-box');
+      const trigger = document.getElementById('btn-reset-settings-trigger');
+      if (!box || !trigger) return;
+      if (show) {
+        box.classList.remove('hidden');
+        trigger.classList.add('hidden');
+      } else {
+        box.classList.add('hidden');
+        trigger.classList.remove('hidden');
+      }
+    }
+
+    async function resetAdminSettingsToDefaultAction() {
+      const defaultPayload = { ...DEFAULT_APP_SETTINGS };
+      const confirmBtn = document.getElementById('btn-confirm-reset-settings');
+      if (confirmBtn) {
+        confirmBtn.disabled = true;
+        confirmBtn.textContent = 'Mereset...';
+      }
+
+      if (isGAS || (GAS_WEBAPP_URL && GAS_WEBAPP_URL.indexOf('http') === 0)) {
+        try {
+          await callBackend('saveAdminSettings', defaultPayload);
+          STATE.settings = { ...defaultPayload };
+          saveCachedAppData();
+          applySettingsToUI();
+          toggleResetSettingsConfirm(false);
+          showToast('Semua setelan berhasil dikembalikan ke default!', 'success');
+        } catch (err) {
+          showToast('Gagal mereset setelan: ' + err.message, 'warning');
+        } finally {
+          if (confirmBtn) {
+            confirmBtn.disabled = false;
+            confirmBtn.textContent = 'Ya, Reset Sekarang';
+          }
+        }
+      } else {
+        STATE.settings = { ...defaultPayload };
+        saveCachedAppData();
+        applySettingsToUI();
+        toggleResetSettingsConfirm(false);
+        if (confirmBtn) {
+          confirmBtn.disabled = false;
+          confirmBtn.textContent = 'Ya, Reset Sekarang';
+        }
+        showToast('Setelan dikembalikan ke default (Preview Lokal)', 'success');
       }
     }
 
@@ -1942,19 +2625,21 @@
     }
 
     async function deleteCustomFrameAction(frameId) {
+      const backupFrames = [...STATE.customFrames];
+      STATE.customFrames = STATE.customFrames.filter(f => f.id !== frameId);
+      saveCachedAppData();
+      applySettingsToUI();
+
       if (isGAS || (GAS_WEBAPP_URL && GAS_WEBAPP_URL.indexOf('http') === 0)) {
         try {
           await callBackend('deleteCustomFrame', { frameId });
-          STATE.customFrames = STATE.customFrames.filter(f => f.id !== frameId);
-          saveCachedAppData();
-          applySettingsToUI();
           showToast('Bingkai dihapus.', 'info');
         } catch (err) {
+          STATE.customFrames = backupFrames;
+          saveCachedAppData();
+          applySettingsToUI();
           showToast('Gagal menghapus bingkai: ' + err.message, 'warning');
         }
-      } else {
-        STATE.customFrames = STATE.customFrames.filter(f => f.id !== frameId);
-        applySettingsToUI();
       }
     }
   </script>
