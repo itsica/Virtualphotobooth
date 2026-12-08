@@ -1,2 +1,0 @@
-# Virtualphotobooth
-Virtualphotobooth By IT
