@@ -865,7 +865,7 @@
     };
 
     const isGAS = typeof google !== 'undefined' && google.script && google.script.run;
-    const GAS_WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbx5lq4gH3lSEJPeH1w0jWLUZcVPtnAobVRYd17AFaZ_sv406ey00SE4OZ-bphfgGNfR/exec';
+    const GAS_WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbyQOeDw44wBahNhbVfZ2F_NVAGg3D_pZMOF9E-A-SyLoMDips-jMvDFWnfAgHPiFCyA/exec';
     const CACHE_STORAGE_KEY = 'snapvibe_io_cache_v3';
 
     async function callBackend(action, payload = {}) {
@@ -1105,15 +1105,15 @@
         let frameVisual = '';
         if (frame.imageUrl) {
           const greetingPreviewHtml = STATE.guest.greeting
-            ? `<div class="text-[7.5px] italic font-medium text-gray-700 truncate">"${STATE.guest.greeting}"</div>`
+            ? `<div class="text-[7.5px] italic font-medium text-white truncate" style="text-shadow: 0 1px 4px rgba(0,0,0,0.85), 0 0 2px rgba(0,0,0,0.9);">"${STATE.guest.greeting}"</div>`
             : '';
           frameVisual = `
             <div style="aspect-ratio: ${targetRatio};" class="relative h-72 sm:h-80 w-auto max-w-full overflow-hidden shadow-lg bg-zinc-900 flex items-center justify-center">
               <img src="${frame.imageUrl}" alt="${frame.name}" onload="if(this.naturalWidth&&this.naturalHeight){this.style.aspectRatio=this.naturalWidth+' / '+this.naturalHeight;}" class="w-full h-full object-contain">
-              <div class="pointer-events-none absolute inset-x-2 bottom-2 rounded-lg bg-white/90 backdrop-blur-[1px] px-2 py-1 text-center shadow-sm border border-black/5">
-                <div class="text-[9.5px] font-extrabold tracking-tight text-brand-dark truncate">${STATE.guest.name || 'NAMA TAMU'}</div>
+              <div class="pointer-events-none absolute inset-x-2 bottom-2.5 px-2 py-1 text-center">
+                <div class="text-[9.5px] font-extrabold tracking-tight text-white truncate" style="text-shadow: 0 1px 4px rgba(0,0,0,0.85), 0 0 2px rgba(0,0,0,0.9);">${STATE.guest.name || 'NAMA TAMU'}</div>
                 ${greetingPreviewHtml}
-                <div class="text-[7.5px] font-bold text-brand-blue truncate">${STATE.settings.watermarkText || '#SnapVibeEvent2026'}</div>
+                <div class="text-[7.5px] font-bold text-[#D2F855] truncate" style="text-shadow: 0 1px 4px rgba(0,0,0,0.9), 0 0 2px rgba(0,0,0,0.95);">${STATE.settings.watermarkText || '#SnapVibeEvent2026'}</div>
               </div>
             </div>
           `;
@@ -1760,8 +1760,8 @@
     }
 
     /**
-     * Menggambar teks Nama Tamu, Ucapan, dan Hashtag/Watermark pada area bawah kanvas
-     * agar tetap muncul meskipun bingkai kustom PNG/green screen telah digambar.
+     * Menggambar teks Nama Tamu, Ucapan, dan Hashtag/Watermark secara transparan
+     * pada area bawah kanvas tanpa kotak latar putih.
      */
     function drawGuestCaptionAndWatermark(ctx, width, height, padX, photoBottomY, safeBottomLimit) {
       const footerAreaHeight = Math.max(96, safeBottomLimit - photoBottomY);
@@ -1783,54 +1783,42 @@
       const hasWatermark = Boolean(watermark);
 
       const lineCountEstimate = (hasName ? 1 : 0) + (hasGreeting ? 1.5 : 0) + (hasWatermark ? 1 : 0);
-      const blockHeight = Math.max(64, Math.round(lineCountEstimate * (nameFontSize * 0.95) + 28));
+      const blockHeight = Math.max(64, Math.round(lineCountEstimate * (nameFontSize * 0.95) + 24));
       const plateTop = Math.max(
         photoBottomY + 8,
         Math.min(safeBottomLimit - blockHeight, photoBottomY + Math.round((footerAreaHeight - blockHeight) / 2))
       );
       const plateHeight = Math.max(56, Math.min(blockHeight, safeBottomLimit - plateTop));
 
-      // Panel latar semi-transparan di area bawah agar teks selalu terbaca jelas di atas bingkai/foto
       ctx.save();
-      ctx.fillStyle = 'rgba(255, 255, 255, 0.88)';
-      ctx.strokeStyle = 'rgba(24, 25, 28, 0.10)';
-      ctx.lineWidth = Math.max(1, Math.round(2 * scaleFactor));
-      const radius = Math.max(12, Math.round(18 * scaleFactor));
-      const plateX = padX;
-      const plateW = maxTextW;
-
-      ctx.beginPath();
-      if (typeof ctx.roundRect === 'function') {
-        ctx.roundRect(plateX, plateTop, plateW, plateHeight, radius);
-      } else {
-        ctx.rect(plateX, plateTop, plateW, plateHeight);
-      }
-      ctx.fill();
-      ctx.stroke();
-
       ctx.textAlign = 'center';
+      ctx.shadowColor = 'rgba(0, 0, 0, 0.78)';
+      ctx.shadowBlur = Math.max(4, Math.round(8 * scaleFactor));
+      ctx.shadowOffsetX = 0;
+      ctx.shadowOffsetY = Math.max(1, Math.round(2 * scaleFactor));
+
       let cursorY = plateTop + Math.round(nameFontSize * 0.92) + 4;
-      const textBottomLimit = plateTop + plateHeight - 6;
+      const textBottomLimit = plateTop + plateHeight - 4;
 
       if (hasName) {
-        ctx.fillStyle = '#18191C';
+        ctx.fillStyle = '#FFFFFF';
         ctx.font = `800 ${nameFontSize}px "Plus Jakarta Sans", sans-serif`;
-        cursorY = drawWrappedCenteredText(ctx, guestName, width / 2, cursorY, plateW - 20, nameFontSize + 5, 1);
+        cursorY = drawWrappedCenteredText(ctx, guestName, width / 2, cursorY, maxTextW - 16, nameFontSize + 5, 1);
       }
 
       if (hasGreeting && cursorY < textBottomLimit) {
         cursorY += 2;
-        ctx.fillStyle = '#374151';
+        ctx.fillStyle = '#F4F4F0';
         ctx.font = `italic 600 ${greetFontSize}px "Plus Jakarta Sans", sans-serif`;
-        cursorY = drawWrappedCenteredText(ctx, `"${guestGreeting}"`, width / 2, cursorY, plateW - 20, greetFontSize + 5, 1);
+        cursorY = drawWrappedCenteredText(ctx, `"${guestGreeting}"`, width / 2, cursorY, maxTextW - 16, greetFontSize + 5, 1);
       }
 
       if (hasWatermark) {
         cursorY += 2;
         const clampedWatermarkY = Math.min(cursorY, textBottomLimit);
-        ctx.fillStyle = '#264EE4';
+        ctx.fillStyle = '#D2F855';
         ctx.font = `700 ${waterFontSize}px "Plus Jakarta Sans", sans-serif`;
-        drawWrappedCenteredText(ctx, watermark, width / 2, clampedWatermarkY, plateW - 20, waterFontSize + 4, 1);
+        drawWrappedCenteredText(ctx, watermark, width / 2, clampedWatermarkY, maxTextW - 16, waterFontSize + 4, 1);
       }
 
       ctx.restore();
