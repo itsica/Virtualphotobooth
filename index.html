@@ -865,7 +865,7 @@
     };
 
     const isGAS = typeof google !== 'undefined' && google.script && google.script.run;
-    const GAS_WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbyQn1SwH77jvlKWjTy_VKEUGG4DvkzRZBMlb5RXpSYRp0e7pKjUBlA_8h3aNBFYFuS8/exec';
+    const GAS_WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbx5lq4gH3lSEJPeH1w0jWLUZcVPtnAobVRYd17AFaZ_sv406ey00SE4OZ-bphfgGNfR/exec';
     const CACHE_STORAGE_KEY = 'snapvibe_io_cache_v3';
 
     async function callBackend(action, payload = {}) {
@@ -1104,9 +1104,17 @@
 
         let frameVisual = '';
         if (frame.imageUrl) {
+          const greetingPreviewHtml = STATE.guest.greeting
+            ? `<div class="text-[7.5px] italic font-medium text-gray-700 truncate">"${STATE.guest.greeting}"</div>`
+            : '';
           frameVisual = `
-            <div style="aspect-ratio: ${targetRatio};" class="h-72 sm:h-80 w-auto max-w-full overflow-hidden shadow-lg bg-zinc-900 flex items-center justify-center">
+            <div style="aspect-ratio: ${targetRatio};" class="relative h-72 sm:h-80 w-auto max-w-full overflow-hidden shadow-lg bg-zinc-900 flex items-center justify-center">
               <img src="${frame.imageUrl}" alt="${frame.name}" onload="if(this.naturalWidth&&this.naturalHeight){this.style.aspectRatio=this.naturalWidth+' / '+this.naturalHeight;}" class="w-full h-full object-contain">
+              <div class="pointer-events-none absolute inset-x-2 bottom-2 rounded-lg bg-white/90 backdrop-blur-[1px] px-2 py-1 text-center shadow-sm border border-black/5">
+                <div class="text-[9.5px] font-extrabold tracking-tight text-brand-dark truncate">${STATE.guest.name || 'NAMA TAMU'}</div>
+                ${greetingPreviewHtml}
+                <div class="text-[7.5px] font-bold text-brand-blue truncate">${STATE.settings.watermarkText || '#SnapVibeEvent2026'}</div>
+              </div>
             </div>
           `;
         } else if (frame.photoCount === 1) {
@@ -1752,6 +1760,83 @@
     }
 
     /**
+     * Menggambar teks Nama Tamu, Ucapan, dan Hashtag/Watermark pada area bawah kanvas
+     * agar tetap muncul meskipun bingkai kustom PNG/green screen telah digambar.
+     */
+    function drawGuestCaptionAndWatermark(ctx, width, height, padX, photoBottomY, safeBottomLimit) {
+      const footerAreaHeight = Math.max(96, safeBottomLimit - photoBottomY);
+      const maxTextW = Math.max(120, width - padX * 2);
+      const scaleFactor = width / 1000;
+
+      const guestName = (STATE.guest.name || '').trim();
+      const guestGreeting = (STATE.guest.greeting || '').trim();
+      const watermark = (STATE.settings.watermarkText || '').trim();
+
+      if (!guestName && !guestGreeting && !watermark) return;
+
+      const nameFontSize = Math.max(20, Math.round(34 * scaleFactor));
+      const greetFontSize = Math.max(15, Math.round(22 * scaleFactor));
+      const waterFontSize = Math.max(15, Math.round(22 * scaleFactor));
+
+      const hasName = Boolean(guestName);
+      const hasGreeting = Boolean(guestGreeting);
+      const hasWatermark = Boolean(watermark);
+
+      const lineCountEstimate = (hasName ? 1 : 0) + (hasGreeting ? 1.5 : 0) + (hasWatermark ? 1 : 0);
+      const blockHeight = Math.max(64, Math.round(lineCountEstimate * (nameFontSize * 0.95) + 28));
+      const plateTop = Math.max(
+        photoBottomY + 8,
+        Math.min(safeBottomLimit - blockHeight, photoBottomY + Math.round((footerAreaHeight - blockHeight) / 2))
+      );
+      const plateHeight = Math.max(56, Math.min(blockHeight, safeBottomLimit - plateTop));
+
+      // Panel latar semi-transparan di area bawah agar teks selalu terbaca jelas di atas bingkai/foto
+      ctx.save();
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.88)';
+      ctx.strokeStyle = 'rgba(24, 25, 28, 0.10)';
+      ctx.lineWidth = Math.max(1, Math.round(2 * scaleFactor));
+      const radius = Math.max(12, Math.round(18 * scaleFactor));
+      const plateX = padX;
+      const plateW = maxTextW;
+
+      ctx.beginPath();
+      if (typeof ctx.roundRect === 'function') {
+        ctx.roundRect(plateX, plateTop, plateW, plateHeight, radius);
+      } else {
+        ctx.rect(plateX, plateTop, plateW, plateHeight);
+      }
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.textAlign = 'center';
+      let cursorY = plateTop + Math.round(nameFontSize * 0.92) + 4;
+      const textBottomLimit = plateTop + plateHeight - 6;
+
+      if (hasName) {
+        ctx.fillStyle = '#18191C';
+        ctx.font = `800 ${nameFontSize}px "Plus Jakarta Sans", sans-serif`;
+        cursorY = drawWrappedCenteredText(ctx, guestName, width / 2, cursorY, plateW - 20, nameFontSize + 5, 1);
+      }
+
+      if (hasGreeting && cursorY < textBottomLimit) {
+        cursorY += 2;
+        ctx.fillStyle = '#374151';
+        ctx.font = `italic 600 ${greetFontSize}px "Plus Jakarta Sans", sans-serif`;
+        cursorY = drawWrappedCenteredText(ctx, `"${guestGreeting}"`, width / 2, cursorY, plateW - 20, greetFontSize + 5, 1);
+      }
+
+      if (hasWatermark) {
+        cursorY += 2;
+        const clampedWatermarkY = Math.min(cursorY, textBottomLimit);
+        ctx.fillStyle = '#264EE4';
+        ctx.font = `700 ${waterFontSize}px "Plus Jakarta Sans", sans-serif`;
+        drawWrappedCenteredText(ctx, watermark, width / 2, clampedWatermarkY, plateW - 20, waterFontSize + 4, 1);
+      }
+
+      ctx.restore();
+    }
+
+    /**
      * Memproses gambar overlay PNG:
      * Jika bingkai memiliki kotak hijau solid (green screen template) dan transparansinya minim,
      * piksel hijau dominan diubah menjadi transparan sehingga foto di baliknya tampil.
@@ -1977,35 +2062,9 @@
 
       if (overlayDrawable) {
         ctx.drawImage(overlayDrawable, 0, 0, width, height);
-      } else {
-        const maxTextW = width - padX * 2;
-        const scaleFactor = width / 1000;
-        const nameFontSize = Math.max(22, Math.round(34 * scaleFactor));
-        const greetFontSize = Math.max(16, Math.round(22 * scaleFactor));
-        const waterFontSize = Math.max(16, Math.round(22 * scaleFactor));
-
-        const hasGreeting = Boolean(STATE.guest.greeting);
-        const totalBlockH = nameFontSize + (hasGreeting ? (greetFontSize + 12) : 0) + waterFontSize + 20;
-        let cursorY = photoBottomY + Math.max(28, Math.round((footerAreaHeight - totalBlockH) / 2)) + Math.round(nameFontSize * 0.78);
-
-        ctx.fillStyle = '#18191C';
-        ctx.textAlign = 'center';
-        ctx.font = `800 ${nameFontSize}px "Plus Jakarta Sans", sans-serif`;
-        cursorY = drawWrappedCenteredText(ctx, STATE.guest.name, width / 2, cursorY, maxTextW, nameFontSize + 6, 1);
-
-        if (hasGreeting) {
-          cursorY += 4;
-          ctx.fillStyle = '#4B5563';
-          ctx.font = `italic 500 ${greetFontSize}px "Plus Jakarta Sans", sans-serif`;
-          cursorY = drawWrappedCenteredText(ctx, `"${STATE.guest.greeting}"`, width / 2, cursorY, maxTextW, greetFontSize + 6, 2);
-        }
-
-        cursorY += 4;
-        const clampedWatermarkY = Math.min(cursorY, safeBottomLimit - 6);
-        ctx.fillStyle = '#264EE4';
-        ctx.font = `700 ${waterFontSize}px "Plus Jakarta Sans", sans-serif`;
-        drawWrappedCenteredText(ctx, STATE.settings.watermarkText || '#SnapVibeEvent2026', width / 2, clampedWatermarkY, maxTextW, waterFontSize + 4, 1);
       }
+
+      drawGuestCaptionAndWatermark(ctx, width, height, padX, photoBottomY, safeBottomLimit);
 
       const finalDataUrl = canvas.toDataURL('image/jpeg', 0.92);
       const safeFileName = `SnapVibe_${(STATE.guest.name || 'Tamu').replace(/[^a-zA-Z0-9_-]/g, '_')}_${Date.now()}.jpg`;
