@@ -222,7 +222,7 @@
               </div>
               <div class="min-w-0">
                 <p class="text-xs font-extrabold leading-snug">Mode Administrator</p>
-                <p class="text-[11px] text-brand-muted truncate">Atur tema, watermark, kelola galeri & bingkai PNG</p>
+                <p class="text-[11px] text-brand-muted truncate">Atur tema, watermark, background & bingkai PNG</p>
               </div>
             </div>
             <div class="flex items-center gap-2 w-full sm:w-auto">
@@ -396,7 +396,7 @@
         <div id="printing-status-header" class="space-y-1">
           <span class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-brand-lime text-brand-dark text-xs font-extrabold">
             <i data-lucide="printer" class="w-3.5 h-3.5 animate-bounce"></i>
-            <span id="print-status-text">Sedang Mencetak & Menyimpan ke Drive...</span>
+            <span id="print-status-text">Mencetak & Menyimpan ke Galeri...</span>
           </span>
           <h2 class="text-xl font-extrabold">Momen Anda Telah Jadi!</h2>
         </div>
@@ -414,19 +414,22 @@
         </div>
 
         <div id="post-print-actions" class="grid grid-cols-2 gap-3 pt-2">
-          <button type="button" onclick="shareFinalPhoto()" id="btn-share-photo" class="col-span-2 py-3.5 px-4 rounded-2xl bg-brand-blue text-white font-extrabold text-sm shadow-glow-blue flex items-center justify-center gap-2 hover:brightness-110 active:scale-[0.99] transition">
+          <button type="button" onclick="shareCapturedPhoto()" id="btn-share-photo" class="col-span-2 py-3.5 px-4 rounded-2xl bg-brand-blue text-white font-extrabold text-sm shadow-glow-blue flex items-center justify-center gap-2 hover:brightness-110 active:scale-[0.99] transition">
             <i data-lucide="share-2" class="w-4 h-4 text-brand-lime"></i>
             <span>Bagikan ke WA / IG Story</span>
           </button>
-          <button type="button" onclick="downloadFinalPhoto()" id="btn-download-photo" class="py-3 px-4 rounded-2xl bg-white text-brand-dark font-bold text-sm shadow-soft border border-black/5 flex items-center justify-center gap-2 hover:bg-gray-50 active:scale-[0.98] transition">
+
+          <button type="button" onclick="downloadCurrentResultPhoto()" id="btn-download-photo" class="py-3.5 px-4 rounded-2xl bg-white text-brand-dark font-bold text-sm shadow-soft border border-black/5 flex items-center justify-center gap-2 hover:bg-gray-50 active:scale-[0.99] transition">
             <i data-lucide="download" class="w-4 h-4 text-brand-blue"></i>
             <span>Unduh Foto</span>
           </button>
-          <button type="button" onclick="openGallery()" class="py-3 px-4 rounded-2xl bg-white text-brand-dark font-bold text-sm shadow-soft border border-black/5 flex items-center justify-center gap-2 hover:bg-gray-50 active:scale-[0.98] transition">
+
+          <button type="button" onclick="openGallery()" class="py-3.5 px-4 rounded-2xl bg-white text-brand-dark font-bold text-sm shadow-soft border border-black/5 flex items-center justify-center gap-2 hover:bg-gray-50 active:scale-[0.99] transition">
             <i data-lucide="images" class="w-4 h-4 text-brand-blue"></i>
             <span>Lihat Galeri</span>
           </button>
-          <button type="button" onclick="navigateTo('view-guest-setup')" class="col-span-2 py-3 px-4 rounded-2xl bg-brand-lime text-brand-dark font-extrabold text-sm shadow-glow-lime flex items-center justify-center gap-2 hover:brightness-105 transition">
+
+          <button type="button" onclick="navigateTo('view-guest-setup')" class="col-span-2 py-3 px-4 rounded-2xl bg-brand-lime text-brand-dark font-extrabold text-sm shadow-glow-lime flex items-center justify-center gap-2 hover:brightness-105 active:scale-[0.99] transition">
             <i data-lucide="camera" class="w-4 h-4"></i>
             <span>Foto Lagi</span>
           </button>
@@ -456,24 +459,24 @@
         </button>
       </div>
 
-      <!-- FILTER & PENCARIAN GALERI -->
+      <!-- PENCARIAN & FILTER GALERI -->
       <div class="rounded-[22px] bg-white text-brand-dark p-3.5 sm:p-4 shadow-soft border border-black/5">
-        <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-center">
-          <div class="sm:col-span-6 relative">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+          <div class="sm:col-span-2 relative">
             <i data-lucide="search" class="w-4 h-4 text-brand-muted absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
-            <input type="text" id="gallery-search-input" oninput="renderGalleryGrid()" placeholder="Cari nama tamu atau ucapan..." class="w-full pl-9 pr-3.5 py-2.5 rounded-xl bg-brand-bg text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-brand-blue">
+            <input type="text" id="gallery-search-input" oninput="renderGalleryGrid()" placeholder="Cari berdasarkan nama tamu atau ucapan..." class="w-full pl-9 pr-3.5 py-2.5 rounded-xl bg-brand-bg text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-brand-blue">
           </div>
-          <div class="sm:col-span-4">
+          <div>
             <select id="gallery-frame-filter" onchange="renderGalleryGrid()" class="w-full px-3.5 py-2.5 rounded-xl bg-brand-bg text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-brand-blue">
               <option value="all">Semua Jenis Bingkai</option>
             </select>
           </div>
-          <div class="sm:col-span-2 flex items-center justify-between sm:justify-end gap-2">
-            <span id="gallery-filtered-count" class="text-[11px] font-bold text-brand-muted">0 Foto</span>
-            <button type="button" onclick="resetGalleryFilters()" class="px-2.5 py-2 rounded-xl bg-brand-bg hover:bg-gray-200 text-brand-dark text-[11px] font-bold transition" title="Reset Filter">
-              Reset
-            </button>
-          </div>
+        </div>
+        <div class="flex items-center justify-between mt-2.5 pt-2 border-t border-gray-100 text-[11px] text-brand-muted">
+          <span id="gallery-filter-summary">Menampilkan 0 foto</span>
+          <button type="button" onclick="resetGalleryFilters()" id="btn-reset-gallery-filter" class="hidden text-brand-blue font-bold hover:underline">
+            Reset Filter
+          </button>
         </div>
       </div>
 
@@ -493,7 +496,7 @@
             <i data-lucide="images" class="w-4 h-4 text-brand-lime"></i>
             <span>Kelola Galeri (<span id="admin-gallery-count">0</span>)</span>
           </button>
-          <button type="button" onclick="navigateTo('view-role-select')" class="px-4 py-2.5 rounded-xl bg-brand-lime text-brand-dark hover:brightness-105 text-xs font-extrabold flex items-center gap-1.5 transition" title="Kembali ke Halaman Awal">
+          <button type="button" onclick="logoutAdminToHome()" class="px-4 py-2.5 rounded-xl bg-brand-lime text-brand-dark hover:brightness-105 text-xs font-extrabold flex items-center gap-1.5 transition" title="Keluar & Kembali ke Halaman Awal">
             <i data-lucide="home" class="w-4 h-4"></i>
             <span>Home</span>
           </button>
@@ -587,31 +590,6 @@
             </label>
           </div>
 
-          <div class="space-y-2.5 pt-1">
-            <button type="button" onclick="saveAdminSettingsAction()" id="btn-save-settings" class="w-full py-3.5 rounded-xl bg-brand-blue text-white font-bold text-sm shadow-glow-blue hover:brightness-110 transition">
-              Simpan Pengaturan Tampilan
-            </button>
-
-            <button type="button" onclick="toggleResetSettingsConfirm(true)" id="btn-reset-settings-trigger" class="w-full py-2.5 rounded-xl bg-red-50 text-red-600 border border-red-200 font-bold text-xs hover:bg-red-100 transition flex items-center justify-center gap-1.5">
-              <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
-              <span>Reset Default Setelan</span>
-            </button>
-
-            <div id="reset-settings-confirm-box" class="hidden rounded-2xl bg-red-50 border border-red-200 p-3.5 space-y-2.5">
-              <p class="text-xs font-bold text-red-800 leading-snug">
-                Kembalikan semua pengaturan tampilan (judul, subjudul, watermark, tema, background, dan filter) ke setelan bawaan?
-              </p>
-              <div class="flex items-center justify-end gap-2">
-                <button type="button" onclick="toggleResetSettingsConfirm(false)" class="px-3 py-1.5 rounded-lg bg-white text-brand-dark text-xs font-bold border border-gray-200 hover:bg-gray-50">
-                  Batal
-                </button>
-                <button type="button" onclick="resetAdminSettingsToDefaultAction()" id="btn-confirm-reset-settings" class="px-3.5 py-1.5 rounded-lg bg-red-600 text-white text-xs font-bold hover:bg-red-700 transition">
-                  Ya, Reset Sekarang
-                </button>
-              </div>
-            </div>
-          </div>
-
           <!-- KEAMANAN & KATA SANDI ADMIN -->
           <div class="pt-4 border-t border-gray-100 space-y-3">
             <div class="flex items-center gap-2 text-brand-blue font-extrabold text-sm">
@@ -633,46 +611,114 @@
         </div>
 
         <div class="rounded-[24px] bg-white text-brand-dark p-6 shadow-soft space-y-5">
-          <div class="flex items-center gap-2 text-brand-blue font-extrabold text-base border-b border-gray-100 pb-3">
-            <i data-lucide="frame" class="w-5 h-5"></i>
-            <span>2. Unggah Bingkai Kustom (PNG)</span>
+          <div class="flex items-center justify-between gap-2 text-brand-blue font-extrabold text-base border-b border-gray-100 pb-3">
+            <div class="flex items-center gap-2">
+              <i data-lucide="frame" class="w-5 h-5"></i>
+              <span>2. Unggah Bingkai Kustom (3 Pilihan Layout)</span>
+            </div>
+            <span id="frame-upload-mode-badge" class="px-2 py-0.5 rounded-full bg-brand-blue/10 text-brand-blue text-[10px] font-extrabold uppercase shrink-0">Size Original</span>
           </div>
 
-          <div class="space-y-3">
-            <div>
-              <label class="block text-xs font-bold text-brand-muted mb-1">Nama Desain Bingkai</label>
-              <input type="text" id="custom-frame-name" placeholder="Contoh: Gala Gold Strip" class="w-full px-4 py-2.5 rounded-xl bg-brand-bg text-sm font-semibold">
-            </div>
+          <p class="text-[11px] text-brand-muted leading-snug">
+            Unggah file overlay <strong>PNG transparan</strong> untuk masing-masing pilihan jumlah foto. Mengunggah bingkai baru pada slot yang sudah terisi akan menggantikan bingkai lama pada slot tersebut.
+          </p>
 
-            <div>
-              <label class="block text-xs font-bold text-brand-muted mb-1">Format Tata Letak & Jumlah Foto</label>
-              <select id="custom-frame-layout" onchange="updateFrameUploadDimensionHint()" class="w-full px-4 py-2.5 rounded-xl bg-brand-bg text-sm font-semibold">
-                <option value="polaroid|1">1 Foto Portrait (Polaroid / 4R)</option>
-                <option value="4r|2">2 Foto Portrait (4R Duo)</option>
-                <option value="strip|3">3 Foto Vertikal (Photo Strip)</option>
-              </select>
-            </div>
-
-            <div>
-              <div class="flex items-center justify-between gap-2 mb-1">
-                <label class="block text-xs font-bold text-brand-muted">File Overlay PNG (Area foto transparan)</label>
-                <span id="frame-upload-mode-badge" class="px-2 py-0.5 rounded-full bg-brand-blue/10 text-brand-blue text-[10px] font-extrabold uppercase shrink-0">Size Original</span>
+          <div class="space-y-3.5">
+            <!-- SLOT 1: BINGKAI 1 FOTO (POLAROID / 4R) -->
+            <div class="p-3.5 rounded-2xl bg-brand-bg border border-black/5 space-y-2.5">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs font-extrabold text-brand-dark">Bingkai 1 Foto (Polaroid / 4R)</span>
+                <span id="slot-status-polaroid" class="px-2 py-0.5 rounded-full bg-gray-200 text-brand-muted text-[10px] font-bold">Default</span>
               </div>
-              <p id="frame-upload-dimension-hint" class="text-[11px] text-brand-muted leading-snug mb-2">
-                Rekomendasi ukuran sesuai mode aktif (<strong>Size Original</strong>): gunakan PNG <strong>1000 × 1500 px</strong> (rasio 2:3).
+              <p id="hint-frame-polaroid" class="text-[10.5px] text-brand-muted leading-snug">
+                Mode <strong>Size Original</strong>: unggah PNG <strong>1000 × 1500 px</strong> (rasio 2:3) dengan 1 area foto transparan.
               </p>
-              <input type="file" id="custom-frame-file" accept="image/png" class="w-full text-xs file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-brand-lime file:text-brand-dark hover:file:brightness-95">
+              <div id="preview-box-polaroid" class="hidden flex items-center justify-between gap-2 p-2 rounded-xl bg-white border border-gray-200">
+                <div class="flex items-center gap-2.5 min-w-0">
+                  <img id="preview-img-polaroid" src="" alt="Preview 1 Foto" class="w-9 h-12 rounded-lg object-contain bg-zinc-900 border border-gray-200 shrink-0">
+                  <div class="min-w-0">
+                    <p id="preview-name-polaroid" class="text-xs font-bold text-brand-dark truncate">Nama Bingkai</p>
+                    <p class="text-[10px] text-brand-blue font-semibold">Aktif di Pilihan Tamu</p>
+                  </div>
+                </div>
+                <button type="button" onclick="deleteFrameSlotAction('polaroid', 1)" class="px-2.5 py-1.5 rounded-lg bg-red-50 text-red-600 border border-red-200 text-[11px] font-bold hover:bg-red-100 shrink-0 flex items-center gap-1 transition">
+                  <i data-lucide="trash-2" class="w-3 h-3"></i>
+                  <span>Hapus Bingkai</span>
+                </button>
+              </div>
+              <input type="text" id="frame-name-polaroid" placeholder="Nama Bingkai 1 Foto (opsional)" class="w-full px-3 py-2 rounded-xl bg-white text-xs font-semibold border border-gray-200 focus:outline-none focus:ring-2 focus:ring-brand-blue">
+              <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+                <input type="file" id="frame-file-polaroid" accept="image/png" class="flex-1 min-w-0 text-[11px] file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-[11px] file:font-bold file:bg-brand-lime file:text-brand-dark hover:file:brightness-95">
+                <button type="button" onclick="uploadFrameSlotAction('polaroid', 1)" id="btn-upload-polaroid" class="px-3.5 py-2 rounded-xl bg-brand-dark text-white font-bold text-xs hover:bg-black transition flex items-center justify-center gap-1.5 shrink-0">
+                  <i data-lucide="upload-cloud" class="w-3.5 h-3.5 text-brand-lime"></i>
+                  <span>Unggah</span>
+                </button>
+              </div>
             </div>
 
-            <button type="button" onclick="uploadCustomFrameAction()" id="btn-upload-frame" class="w-full py-3 rounded-xl bg-brand-dark text-white font-bold text-sm hover:bg-black transition flex items-center justify-center gap-2">
-              <i data-lucide="upload-cloud" class="w-4 h-4 text-brand-lime"></i>
-              <span>Unggah & Aktifkan Bingkai</span>
-            </button>
-          </div>
+            <!-- SLOT 2: BINGKAI 2 FOTO (4R DUO) -->
+            <div class="p-3.5 rounded-2xl bg-brand-bg border border-black/5 space-y-2.5">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs font-extrabold text-brand-dark">Bingkai 2 Foto (4R Duo)</span>
+                <span id="slot-status-4r" class="px-2 py-0.5 rounded-full bg-gray-200 text-brand-muted text-[10px] font-bold">Default</span>
+              </div>
+              <p id="hint-frame-4r" class="text-[10.5px] text-brand-muted leading-snug">
+                Mode <strong>Size Original</strong>: unggah PNG <strong>1000 × 1500 px</strong> (rasio 2:3) dengan 2 area foto transparan.
+              </p>
+              <div id="preview-box-4r" class="hidden flex items-center justify-between gap-2 p-2 rounded-xl bg-white border border-gray-200">
+                <div class="flex items-center gap-2.5 min-w-0">
+                  <img id="preview-img-4r" src="" alt="Preview 2 Foto" class="w-9 h-12 rounded-lg object-contain bg-zinc-900 border border-gray-200 shrink-0">
+                  <div class="min-w-0">
+                    <p id="preview-name-4r" class="text-xs font-bold text-brand-dark truncate">Nama Bingkai</p>
+                    <p class="text-[10px] text-brand-blue font-semibold">Aktif di Pilihan Tamu</p>
+                  </div>
+                </div>
+                <button type="button" onclick="deleteFrameSlotAction('4r', 2)" class="px-2.5 py-1.5 rounded-lg bg-red-50 text-red-600 border border-red-200 text-[11px] font-bold hover:bg-red-100 shrink-0 flex items-center gap-1 transition">
+                  <i data-lucide="trash-2" class="w-3 h-3"></i>
+                  <span>Hapus Bingkai</span>
+                </button>
+              </div>
+              <input type="text" id="frame-name-4r" placeholder="Nama Bingkai 2 Foto (opsional)" class="w-full px-3 py-2 rounded-xl bg-white text-xs font-semibold border border-gray-200 focus:outline-none focus:ring-2 focus:ring-brand-blue">
+              <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+                <input type="file" id="frame-file-4r" accept="image/png" class="flex-1 min-w-0 text-[11px] file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-[11px] file:font-bold file:bg-brand-lime file:text-brand-dark hover:file:brightness-95">
+                <button type="button" onclick="uploadFrameSlotAction('4r', 2)" id="btn-upload-4r" class="px-3.5 py-2 rounded-xl bg-brand-dark text-white font-bold text-xs hover:bg-black transition flex items-center justify-center gap-1.5 shrink-0">
+                  <i data-lucide="upload-cloud" class="w-3.5 h-3.5 text-brand-lime"></i>
+                  <span>Unggah</span>
+                </button>
+              </div>
+            </div>
 
-          <div class="pt-2 border-t border-gray-100">
-            <h4 class="text-xs font-extrabold text-brand-muted uppercase mb-2.5">Bingkai Kustom Aktif</h4>
-            <div id="admin-custom-frames-list" class="space-y-2 max-h-44 overflow-y-auto pr-1"></div>
+            <!-- SLOT 3: BINGKAI 3 FOTO (PHOTO STRIP) -->
+            <div class="p-3.5 rounded-2xl bg-brand-bg border border-black/5 space-y-2.5">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs font-extrabold text-brand-dark">Bingkai 3 Foto (Photo Strip)</span>
+                <span id="slot-status-strip" class="px-2 py-0.5 rounded-full bg-gray-200 text-brand-muted text-[10px] font-bold">Default</span>
+              </div>
+              <p id="hint-frame-strip" class="text-[10.5px] text-brand-muted leading-snug">
+                Mode <strong>Size Original</strong>: unggah PNG <strong>600 × 1800 px</strong> (rasio 1:3) dengan 3 area foto transparan.
+              </p>
+              <div id="preview-box-strip" class="hidden flex items-center justify-between gap-2 p-2 rounded-xl bg-white border border-gray-200">
+                <div class="flex items-center gap-2.5 min-w-0">
+                  <img id="preview-img-strip" src="" alt="Preview 3 Foto" class="w-9 h-12 rounded-lg object-contain bg-zinc-900 border border-gray-200 shrink-0">
+                  <div class="min-w-0">
+                    <p id="preview-name-strip" class="text-xs font-bold text-brand-dark truncate">Nama Bingkai</p>
+                    <p class="text-[10px] text-brand-blue font-semibold">Aktif di Pilihan Tamu</p>
+                  </div>
+                </div>
+                <button type="button" onclick="deleteFrameSlotAction('strip', 3)" class="px-2.5 py-1.5 rounded-lg bg-red-50 text-red-600 border border-red-200 text-[11px] font-bold hover:bg-red-100 shrink-0 flex items-center gap-1 transition">
+                  <i data-lucide="trash-2" class="w-3 h-3"></i>
+                  <span>Hapus Bingkai</span>
+                </button>
+              </div>
+              <input type="text" id="frame-name-strip" placeholder="Nama Bingkai 3 Foto (opsional)" class="w-full px-3 py-2 rounded-xl bg-white text-xs font-semibold border border-gray-200 focus:outline-none focus:ring-2 focus:ring-brand-blue">
+              <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+                <input type="file" id="frame-file-strip" accept="image/png" class="flex-1 min-w-0 text-[11px] file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-[11px] file:font-bold file:bg-brand-lime file:text-brand-dark hover:file:brightness-95">
+                <button type="button" onclick="uploadFrameSlotAction('strip', 3)" id="btn-upload-strip" class="px-3.5 py-2 rounded-xl bg-brand-dark text-white font-bold text-xs hover:bg-black transition flex items-center justify-center gap-1.5 shrink-0">
+                  <i data-lucide="upload-cloud" class="w-3.5 h-3.5 text-brand-lime"></i>
+                  <span>Unggah</span>
+                </button>
+              </div>
+            </div>
           </div>
 
           <div class="pt-4 border-t border-gray-100 space-y-3">
@@ -708,6 +754,35 @@
           </div>
         </div>
       </div>
+
+      <!-- ACTION BAR PALING BAWAH: SIMPAN PENGATURAN & RESET DEFAULT -->
+      <div class="rounded-[24px] bg-white text-brand-dark p-5 sm:p-6 shadow-soft border border-black/5 space-y-3">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <button type="button" onclick="saveAdminSettingsAction()" id="btn-save-settings" class="w-full py-3.5 px-5 rounded-xl bg-brand-blue text-white font-extrabold text-sm shadow-glow-blue hover:brightness-110 transition flex items-center justify-center gap-2">
+            <i data-lucide="save" class="w-4 h-4 text-brand-lime"></i>
+            <span>Simpan Pengaturan Tampilan</span>
+          </button>
+
+          <button type="button" onclick="toggleResetSettingsConfirm(true)" id="btn-reset-settings-trigger" class="w-full py-3.5 px-5 rounded-xl bg-red-50 text-red-600 border border-red-200 font-bold text-sm hover:bg-red-100 transition flex items-center justify-center gap-2">
+            <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+            <span>Reset Default Setelan</span>
+          </button>
+        </div>
+
+        <div id="reset-settings-confirm-box" class="hidden rounded-2xl bg-red-50 border border-red-200 p-4 space-y-3">
+          <p class="text-xs font-bold text-red-800 leading-snug">
+            Kembalikan semua pengaturan tampilan (judul, subjudul, watermark, tema, background, dan filter) ke setelan bawaan?
+          </p>
+          <div class="flex items-center justify-end gap-2">
+            <button type="button" onclick="toggleResetSettingsConfirm(false)" class="px-3.5 py-2 rounded-lg bg-white text-brand-dark text-xs font-bold border border-gray-200 hover:bg-gray-50">
+              Batal
+            </button>
+            <button type="button" onclick="resetAdminSettingsToDefaultAction()" id="btn-confirm-reset-settings" class="px-4 py-2 rounded-lg bg-red-600 text-white text-xs font-bold hover:bg-red-700 transition">
+              Ya, Reset Sekarang
+            </button>
+          </div>
+        </div>
+      </div>
     </section>
 
   </main>
@@ -727,21 +802,19 @@
       <div class="rounded-2xl overflow-hidden bg-brand-bg border border-gray-100">
         <img id="modal-photo-img" src="" alt="Preview" class="w-full h-auto max-h-[55vh] object-contain mx-auto">
       </div>
-      <div class="space-y-2">
-        <button type="button" onclick="shareModalPhoto()" id="modal-share-btn" class="w-full py-3 rounded-xl bg-brand-blue text-white font-extrabold text-sm flex items-center justify-center gap-2 hover:brightness-110 transition">
+      <div class="grid grid-cols-2 gap-2">
+        <button type="button" onclick="shareModalPhoto()" class="py-3 px-3 rounded-xl bg-brand-blue text-white font-bold text-xs flex items-center justify-center gap-1.5 hover:brightness-110 transition">
           <i data-lucide="share-2" class="w-4 h-4 text-brand-lime"></i>
-          <span>Bagikan ke WA / IG Story</span>
+          <span>Bagikan</span>
         </button>
-        <div class="flex items-center gap-2">
-          <button type="button" onclick="downloadModalPhoto()" id="modal-download-btn" class="flex-1 py-2.5 px-3 rounded-xl bg-brand-bg text-brand-dark font-bold text-xs flex items-center justify-center gap-1.5 hover:bg-gray-200 transition">
-            <i data-lucide="download" class="w-3.5 h-3.5 text-brand-blue"></i>
-            <span>Unduh Foto</span>
-          </button>
-          <button type="button" id="modal-delete-btn" onclick="deleteModalPhotoAction()" class="hidden py-2.5 px-3 rounded-xl bg-red-50 text-red-600 border border-red-200 font-bold text-xs flex items-center justify-center gap-1.5 hover:bg-red-100 transition">
-            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
-            <span>Hapus Foto</span>
-          </button>
-        </div>
+        <button type="button" onclick="downloadModalPhoto()" class="py-3 px-3 rounded-xl bg-brand-bg text-brand-dark font-bold text-xs flex items-center justify-center gap-1.5 hover:bg-gray-200 transition">
+          <i data-lucide="download" class="w-4 h-4 text-brand-blue"></i>
+          <span>Unduh Foto</span>
+        </button>
+        <button type="button" id="modal-admin-delete-btn" onclick="deleteModalPhotoAction()" class="hidden col-span-2 py-2.5 px-3 rounded-xl bg-red-50 text-red-600 border border-red-200 font-bold text-xs flex items-center justify-center gap-1.5 hover:bg-red-100 transition">
+          <i data-lucide="trash-2" class="w-4 h-4"></i>
+          <span>Hapus Foto Ini dari Galeri</span>
+        </button>
       </div>
     </div>
   </div>
@@ -770,8 +843,10 @@
         selectedFrame: null,
         selectedFilter: 'normal',
         capturedPhotos: [],
-        lastRenderedDataUrl: ''
+        lastResultDataUrl: '',
+        lastResultFileName: 'SnapVibe_Photobooth.jpg'
       },
+      modalPhoto: null,
       camera: {
         stream: null,
         facingMode: 'user',
@@ -784,15 +859,13 @@
         { id: 'def-strip', name: 'Photo Strip 3', type: 'strip', photoCount: 3, accent: '#264EE4' }
       ],
       customFrames: [],
-      gallery: [],
-      activeModalPhoto: null,
-      isSyncing: false
+      gallery: []
     };
 
     const isGAS = typeof google !== 'undefined' && google.script && google.script.run;
-    const GAS_WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbyRgH8g-768YBq-Khhc36i3MiHrkXS8kV604yNnIQcXwpcDvhwG0cQNKcyOJh9Xy1bq/exec';
-    const CACHE_STORAGE_KEY = 'snapvibe_io_cache_v1';
-    const PENDING_UPLOADS_KEY = 'snapvibe_pending_uploads_v1';
+    // Isi dengan URL Web App Apps Script Anda (diakhiri /exec) saat di-hosting di luar GAS
+    const GAS_WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbzT0rmA2f3BlOiShQwwXjPdT5GvhioX9LF3uLPJcEvkOttBVOnvW8ntcuoXuiQqjiid/exec';
+    const CACHE_STORAGE_KEY = 'snapvibe_io_cache_v2';
 
     async function callBackend(action, payload = {}) {
       if (isGAS) {
@@ -834,21 +907,16 @@
 
     function saveCachedAppData() {
       try {
-        // Hindari menyimpan dataUrl base64 raksasa ke localStorage agar tidak QuotaExceededError
-        const lightGallery = STATE.gallery.slice(0, 60).map(item => ({
+        // Hindari menyimpan dataURL base64 berukuran besar di localStorage agar tidak melebihi kuota 5MB
+        const lightweightGallery = STATE.gallery.slice(0, 60).map(item => ({
           ...item,
           imageUrl: (item.imageUrl && item.imageUrl.startsWith('data:')) ? '' : item.imageUrl
         })).filter(item => item.imageUrl);
 
-        const lightFrames = STATE.customFrames.map(f => ({
-          ...f,
-          imageUrl: (f.imageUrl && f.imageUrl.startsWith('data:')) ? '' : f.imageUrl
-        })).filter(f => f.imageUrl);
-
         localStorage.setItem(CACHE_STORAGE_KEY, JSON.stringify({
           settings: STATE.settings,
-          customFrames: lightFrames,
-          gallery: lightGallery
+          customFrames: STATE.customFrames,
+          gallery: lightweightGallery
         }));
       } catch (e) {
         console.warn('Gagal menyimpan cache lokal:', e);
@@ -860,7 +928,6 @@
       loadCachedAppData();
       STATE.guest.selectedFrame = STATE.defaultFrames[0];
       applySettingsToUI();
-      // Background Sync non-blocking agar halaman awal langsung tampil instan
       refreshAppData(false);
     });
 
@@ -909,9 +976,7 @@
     }
 
     async function refreshAppData(showNotif = false) {
-      if (STATE.isSyncing) return;
       if (isGAS || (GAS_WEBAPP_URL && GAS_WEBAPP_URL.indexOf('http') === 0)) {
-        STATE.isSyncing = true;
         try {
           const data = await callBackend('getAppData');
           if (!data) {
@@ -921,20 +986,18 @@
           if (data.settings) STATE.settings = { ...STATE.settings, ...data.settings };
           if (Array.isArray(data.customFrames)) STATE.customFrames = data.customFrames;
           if (Array.isArray(data.gallery)) {
-            // Pertahankan item optimistik yang masih dalam proses unggah ke server
-            const pendingItems = STATE.gallery.filter(item => item && item._optimistic);
-            const serverIds = new Set(data.gallery.map(g => String(g.id)));
-            const activePending = pendingItems.filter(p => !serverIds.has(String(p.id)));
-            STATE.gallery = [...activePending, ...data.gallery];
+            // Pertahankan foto lokal yang sedang dalam proses background sync jika belum masuk respons server
+            const pendingLocal = STATE.gallery.filter(g => g.isSyncing);
+            const serverIds = new Set(data.gallery.map(g => g.id));
+            const merged = [...pendingLocal.filter(p => !serverIds.has(p.id)), ...data.gallery];
+            STATE.gallery = merged;
           }
           saveCachedAppData();
           applySettingsToUI();
-          if (showNotif) showToast('Data berhasil disinkronkan dengan Google Drive!', 'success');
+          if (showNotif) showToast('Data berhasil disinkronkan!', 'success');
         } catch (err) {
           applySettingsToUI();
           if (showNotif) showToast('Gagal memuat data: ' + err.message, 'warning');
-        } finally {
-          STATE.isSyncing = false;
         }
       } else {
         applySettingsToUI();
@@ -1382,14 +1445,14 @@
           drawCoverImage(ctx, img, 0, 0, tempCanvas.width, tempCanvas.height);
 
           triggerScreenFlashPreview();
-          STATE.guest.capturedPhotos.push(tempCanvas.toDataURL('image/png'));
+          STATE.guest.capturedPhotos.push(tempCanvas.toDataURL('image/jpeg', 0.92));
           renderCaptureSlots();
           updateNativeStepIndicator();
 
           if (STATE.guest.capturedPhotos.length >= STATE.guest.selectedFrame.photoCount) {
             setTimeout(() => {
               finalizeAndPrintPhoto();
-            }, 550);
+            }, 400);
           }
         } catch (err) {
           showToast('Gagal memproses foto, silakan coba lagi.', 'warning');
@@ -1559,7 +1622,7 @@
       const frame = STATE.guest.selectedFrame;
       const slotAspect = getSlotAspectRatio(frame);
       const tempCanvas = document.createElement('canvas');
-      const baseSize = 1200;
+      const baseSize = 1100;
 
       if (slotAspect >= 1) {
         tempCanvas.width = baseSize;
@@ -1586,14 +1649,14 @@
       drawCoverImage(ctx, video, 0, 0, tempCanvas.width, tempCanvas.height);
 
       triggerScreenFlashPreview();
-      STATE.guest.capturedPhotos.push(tempCanvas.toDataURL('image/png'));
+      STATE.guest.capturedPhotos.push(tempCanvas.toDataURL('image/jpeg', 0.92));
       renderCaptureSlots();
       updateNativeStepIndicator();
 
       if (STATE.guest.capturedPhotos.length >= frame.photoCount) {
         setTimeout(() => {
           finalizeAndPrintPhoto();
-        }, 550);
+        }, 400);
       }
     }
 
@@ -1652,6 +1715,40 @@
         y += lineHeight;
       }
       return y;
+    }
+
+    async function syncPhotoToServerBackground(tempId, payload, attempt = 1) {
+      const statusEl = document.getElementById('print-status-text');
+      try {
+        const res = await callBackend('saveCapturedPhoto', payload);
+        if (statusEl) statusEl.textContent = 'Tersimpan di Galeri!';
+        if (res && res.photo) {
+          const idx = STATE.gallery.findIndex(item => item.id === tempId);
+          if (idx !== -1) {
+            STATE.gallery[idx] = res.photo;
+          } else {
+            STATE.gallery.unshift(res.photo);
+          }
+          saveCachedAppData();
+          applySettingsToUI();
+        }
+        showToast('Foto berhasil disimpan ke Google Drive!', 'success');
+      } catch (err) {
+        if (attempt < 2) {
+          // Otomatis coba ulang 1 kali jika jaringan sempat tersendat
+          setTimeout(() => {
+            syncPhotoToServerBackground(tempId, payload, attempt + 1);
+          }, 1200);
+        } else {
+          const idx = STATE.gallery.findIndex(item => item.id === tempId);
+          if (idx !== -1) {
+            STATE.gallery[idx].isSyncing = false;
+            STATE.gallery[idx].syncFailed = true;
+          }
+          if (statusEl) statusEl.textContent = 'Cetak Selesai (Tersimpan Lokal)';
+          showToast('Koneksi lambat, silakan tekan Unduh Foto agar tersimpan di HP.', 'warning');
+        }
+      }
     }
 
     async function finalizeAndPrintPhoto() {
@@ -1795,11 +1892,11 @@
         drawWrappedCenteredText(ctx, STATE.settings.watermarkText || '#SnapVibeEvent2026', width / 2, clampedWatermarkY, maxTextW, waterFontSize + 4, 1);
       }
 
-      const finalDataUrl = canvas.toDataURL('image/png');
-      STATE.guest.lastRenderedDataUrl = finalDataUrl;
-
-      // Buat versi JPEG terkompresi tinggi (kualitas 0.92) untuk unggah super cepat ke Google Drive tanpa gagal ukuran payload
-      const uploadDataUrl = canvas.toDataURL('image/jpeg', 0.92);
+      // Gunakan JPEG kualitas 0.92 agar ukuran file ~350KB (4x lebih cepat diunggah & diunduh)
+      const finalDataUrl = canvas.toDataURL('image/jpeg', 0.92);
+      const safeFileName = `SnapVibe_${(STATE.guest.name || 'Tamu').replace(/[^a-zA-Z0-9_-]/g, '_')}_${Date.now()}.jpg`;
+      STATE.guest.lastResultDataUrl = finalDataUrl;
+      STATE.guest.lastResultFileName = safeFileName;
 
       const imgEl = document.getElementById('final-rendered-image');
       imgEl.src = finalDataUrl;
@@ -1817,23 +1914,22 @@
         wrapper.classList.add('animate-print-out');
       });
 
-      // OPTIMISTIC UI: Langsung tampilkan hasil cetak & masukkan ke galeri lokal secara instan
-      const optimisticId = 'OPT-' + Date.now();
-      const optimisticEntry = {
-        id: optimisticId,
+      // Optimistic UI: langsung tampilkan foto di galeri & halaman cetak tanpa menunggu server
+      const tempId = 'TMP-' + Date.now();
+      const optimisticPhoto = {
+        id: tempId,
         timestamp: 'Baru saja',
         guestName: STATE.guest.name,
         greetingMessage: STATE.guest.greeting,
         frameType: frame.name,
         filterUsed: STATE.guest.selectedFilter,
         imageUrl: finalDataUrl,
-        _optimistic: true
+        isSyncing: true
       };
-
-      STATE.gallery.unshift(optimisticEntry);
+      STATE.gallery.unshift(optimisticPhoto);
       applySettingsToUI();
 
-      document.getElementById('print-status-text').textContent = 'Mencetak & Menyinkronkan ke Galeri...';
+      document.getElementById('print-status-text').textContent = 'Tersimpan di Galeri • Menyinkronkan Drive...';
       navigateTo('view-print-result');
 
       const payload = {
@@ -1841,193 +1937,109 @@
         greetingMessage: STATE.guest.greeting,
         frameName: frame.name,
         filterUsed: STATE.guest.selectedFilter,
-        imageBase64: uploadDataUrl
+        imageBase64: finalDataUrl
       };
 
-      // BACKGROUND SYNC: Simpan ke Google Drive di latar belakang tanpa memblokir interaksi tamu
       if (isGAS || (GAS_WEBAPP_URL && GAS_WEBAPP_URL.indexOf('http') === 0)) {
-        syncCapturedPhotoWithRetry(optimisticId, payload, finalDataUrl);
+        syncPhotoToServerBackground(tempId, payload);
       } else {
         setTimeout(() => {
-          const idx = STATE.gallery.findIndex(item => item.id === optimisticId);
-          if (idx !== -1) delete STATE.gallery[idx]._optimistic;
-          const statusEl = document.getElementById('print-status-text');
-          if (statusEl) statusEl.textContent = 'Cetak Selesai! (Mode Preview)';
-        }, 900);
-      }
-    }
-
-    async function syncCapturedPhotoWithRetry(optimisticId, payload, fallbackDataUrl, attempt = 1) {
-      const statusEl = document.getElementById('print-status-text');
-      try {
-        const res = await callBackend('saveCapturedPhoto', payload);
-        if (res && res.photo) {
-          const idx = STATE.gallery.findIndex(item => item.id === optimisticId);
-          if (idx !== -1) {
-            STATE.gallery[idx] = res.photo;
-          } else {
-            STATE.gallery.unshift(res.photo);
-          }
-          saveCachedAppData();
+          optimisticPhoto.isSyncing = false;
+          document.getElementById('print-status-text').textContent = 'Cetak Selesai! (Mode Preview)';
           applySettingsToUI();
-        }
-        if (statusEl) statusEl.textContent = 'Tersimpan di Galeri!';
-        showToast('Foto berhasil tersimpan di Galeri & Google Drive!', 'success');
-      } catch (err) {
-        if (attempt < 2) {
-          // Coba ulang otomatis 1x dengan kompresi lebih ringan jika jaringan lambat
-          const lighterPayload = { ...payload };
-          try {
-            const img = await loadImage(fallbackDataUrl);
-            const c = document.createElement('canvas');
-            const scale = 0.8;
-            c.width = Math.round(img.width * scale);
-            c.height = Math.round(img.height * scale);
-            c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
-            lighterPayload.imageBase64 = c.toDataURL('image/jpeg', 0.85);
-          } catch (e) {}
-          return syncCapturedPhotoWithRetry(optimisticId, lighterPayload, fallbackDataUrl, attempt + 1);
-        }
-
-        const idx = STATE.gallery.findIndex(item => item.id === optimisticId);
-        if (idx !== -1) delete STATE.gallery[idx]._optimistic;
-        if (statusEl) statusEl.textContent = 'Cetak Selesai (Tersimpan di Perangkat)';
-        showToast('Koneksi lambat: Foto tetap aman untuk diunduh langsung.', 'warning');
+        }, 700);
       }
     }
 
-    // FITUR UNDUH FOTO INSTAN & ANDAL (MENDUKUNG DATA URL, BLOB, DAN GOOGLE DRIVE URL DI IFRAME/HP)
-    async function triggerInstantImageDownload(imageSrc, guestName = 'Tamu') {
-      if (!imageSrc) {
-        showToast('Gambar belum tersedia untuk diunduh.', 'warning');
-        return;
+    function dataUrlToBlob(dataUrl) {
+      const arr = dataUrl.split(',');
+      const mimeMatch = arr[0].match(/:(.*?);/);
+      const mime = mimeMatch ? mimeMatch[1] : 'image/jpeg';
+      const bstr = atob(arr[1]);
+      let n = bstr.length;
+      const u8arr = new Uint8Array(n);
+      while (n--) {
+        u8arr[n] = bstr.charCodeAt(n);
       }
+      return new Blob([u8arr], { type: mime });
+    }
 
-      const safeName = (guestName || 'Tamu').replace(/[^a-zA-Z0-9_-]/g, '_');
-      const fileName = `Photobooth_${safeName}.png`;
+    async function imageSourceToFile(srcUrl, fileName) {
+      if (!srcUrl) throw new Error('Sumber gambar kosong.');
+      if (srcUrl.startsWith('data:')) {
+        const blob = dataUrlToBlob(srcUrl);
+        return new File([blob], fileName, { type: blob.type || 'image/jpeg' });
+      }
+      const response = await fetch(srcUrl, { mode: 'cors' });
+      const blob = await response.blob();
+      return new File([blob], fileName, { type: blob.type || 'image/jpeg' });
+    }
 
+    async function triggerInstantDownload(srcUrl, fileName) {
       try {
-        let blob = null;
-        if (imageSrc.startsWith('data:')) {
-          const res = await fetch(imageSrc);
-          blob = await res.blob();
+        let blob;
+        if (srcUrl.startsWith('data:')) {
+          blob = dataUrlToBlob(srcUrl);
         } else {
-          try {
-            const img = await loadImage(imageSrc, true);
-            const tempCanvas = document.createElement('canvas');
-            tempCanvas.width = img.naturalWidth || 1000;
-            tempCanvas.height = img.naturalHeight || 1500;
-            tempCanvas.getContext('2d').drawImage(img, 0, 0);
-            blob = await new Promise(resolve => tempCanvas.toBlob(resolve, 'image/png'));
-          } catch (corsErr) {
-            // Fallback ke direct download Google Drive jika CORS dibatasi browser
-            const driveMatch = imageSrc.match(/\/d\/([^=/]+)/);
-            const directDownloadUrl = driveMatch
-              ? `https://drive.google.com/uc?export=download&id=${driveMatch[1]}`
-              : imageSrc;
-            window.open(directDownloadUrl, '_blank', 'noopener');
-            showToast('Membuka unduhan foto...', 'info');
-            return;
-          }
+          const response = await fetch(srcUrl, { mode: 'cors' });
+          blob = await response.blob();
         }
-
         const blobUrl = URL.createObjectURL(blob);
         const link = document.createElement('a');
         link.href = blobUrl;
         link.download = fileName;
-        link.rel = 'noopener';
+        link.style.display = 'none';
         document.body.appendChild(link);
         link.click();
-        link.remove();
-
-        setTimeout(() => URL.revokeObjectURL(blobUrl), 10000);
+        document.body.removeChild(link);
+        setTimeout(() => URL.revokeObjectURL(blobUrl), 8000);
         showToast('Foto berhasil diunduh ke perangkat!', 'success');
       } catch (err) {
-        window.open(imageSrc, '_blank', 'noopener');
-        showToast('Silakan tekan lama pada gambar untuk menyimpan.', 'info');
+        // Fallback membuka gambar di tab baru jika diblokir sandbox iframe
+        window.open(srcUrl, '_blank');
+        showToast('Membuka foto untuk disimpan...', 'info');
       }
     }
 
-    function downloadFinalPhoto() {
-      const src = STATE.guest.lastRenderedDataUrl || document.getElementById('final-rendered-image').src;
-      triggerInstantImageDownload(src, STATE.guest.name || 'Tamu');
+    function downloadCurrentResultPhoto() {
+      const src = STATE.guest.lastResultDataUrl || document.getElementById('final-rendered-image').src;
+      const fileName = STATE.guest.lastResultFileName || 'SnapVibe_Photobooth.jpg';
+      if (!src) return showToast('Foto belum tersedia.', 'warning');
+      triggerInstantDownload(src, fileName);
     }
 
-    function downloadModalPhoto() {
-      if (!STATE.activeModalPhoto) return;
-      triggerInstantImageDownload(STATE.activeModalPhoto.imageUrl, STATE.activeModalPhoto.guestName || 'Tamu');
-    }
-
-    // FITUR SHARE BAWAAN HP (navigator.share) UNTUK WA / IG STORY
-    async function shareImageFileFromUrl(imageSrc, guestName = 'Tamu') {
-      if (!imageSrc) {
-        showToast('Gambar belum tersedia untuk dibagikan.', 'warning');
-        return;
-      }
-
-      const safeName = (guestName || 'Tamu').replace(/[^a-zA-Z0-9_-]/g, '_');
-      const fileName = `Photobooth_${safeName}.png`;
-      const shareTitle = STATE.settings.eventTitle || 'Virtual Photobooth';
-      const shareText = `${STATE.settings.watermarkText || '#SnapVibeEvent2026'} - Momen seru ${guestName}!`;
-
+    async function shareImageToMobile(srcUrl, fileName, guestName) {
       try {
-        let blob;
-        if (imageSrc.startsWith('data:')) {
-          const res = await fetch(imageSrc);
-          blob = await res.blob();
-        } else {
-          // Render ke canvas terlebih dahulu agar aman dari CORS Google Drive saat membuat File blob
-          const img = await loadImage(imageSrc, true);
-          const tempCanvas = document.createElement('canvas');
-          tempCanvas.width = img.naturalWidth || 1000;
-          tempCanvas.height = img.naturalHeight || 1500;
-          const ctx = tempCanvas.getContext('2d');
-          ctx.drawImage(img, 0, 0);
-          blob = await new Promise(resolve => tempCanvas.toBlob(resolve, 'image/png'));
-        }
-
-        const file = new File([blob], fileName, { type: 'image/png' });
-
-        if (navigator.canShare && navigator.canShare({ files: [file] }) && navigator.share) {
+        const file = await imageSourceToFile(srcUrl, fileName);
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
           await navigator.share({
             files: [file],
-            title: shareTitle,
-            text: shareText
+            title: STATE.settings.eventTitle || 'Virtual Photobooth',
+            text: `Momen ${guestName || 'seru'} di ${STATE.settings.eventTitle || 'acara kami'}! ${STATE.settings.watermarkText || ''}`
           });
           return;
         }
-
-        if (navigator.share && !imageSrc.startsWith('data:')) {
+        if (navigator.share) {
           await navigator.share({
-            title: shareTitle,
-            text: shareText,
-            url: imageSrc
+            title: STATE.settings.eventTitle || 'Virtual Photobooth',
+            text: `Momen ${guestName || 'seru'} di ${STATE.settings.eventTitle || 'acara kami'}!`,
+            url: srcUrl.startsWith('http') ? srcUrl : window.location.href
           });
           return;
         }
-
-        // Fallback otomatis mengunduh file jika browser desktop/lama tidak mendukung Web Share API
-        const link = document.createElement('a');
-        link.href = URL.createObjectURL(blob);
-        link.download = fileName;
-        document.body.appendChild(link);
-        link.click();
-        link.remove();
-        showToast('Browser tidak mendukung Share langsung, foto otomatis diunduh.', 'info');
+        showToast('Browser tidak mendukung Share langsung, otomatis mengunduh foto...', 'info');
+        await triggerInstantDownload(srcUrl, fileName);
       } catch (err) {
         if (err && err.name === 'AbortError') return;
-        showToast('Gagal membagikan foto. Silakan gunakan tombol Unduh.', 'warning');
+        await triggerInstantDownload(srcUrl, fileName);
       }
     }
 
-    function shareFinalPhoto() {
-      const src = STATE.guest.lastRenderedDataUrl || document.getElementById('final-rendered-image').src;
-      shareImageFileFromUrl(src, STATE.guest.name || 'Tamu');
-    }
-
-    function shareModalPhoto() {
-      if (!STATE.activeModalPhoto) return;
-      shareImageFileFromUrl(STATE.activeModalPhoto.imageUrl, STATE.activeModalPhoto.guestName || 'Tamu');
+    function shareCapturedPhoto() {
+      const src = STATE.guest.lastResultDataUrl || document.getElementById('final-rendered-image').src;
+      const fileName = STATE.guest.lastResultFileName || 'SnapVibe_Photobooth.jpg';
+      if (!src) return showToast('Foto belum tersedia.', 'warning');
+      shareImageToMobile(src, fileName, STATE.guest.name);
     }
 
     function loadImage(src, crossOrigin = false) {
@@ -2051,6 +2063,12 @@
       else navigateTo('view-role-select');
     }
 
+    function logoutAdminToHome() {
+      STATE.role = 'guest';
+      applySettingsToUI();
+      navigateTo('view-role-select');
+    }
+
     async function loginAdminAction() {
       const passInput = document.getElementById('admin-password-input');
       const password = passInput ? passInput.value.trim() : '';
@@ -2067,7 +2085,7 @@
           if (isValid) {
             STATE.role = 'admin';
             if (passInput) passInput.value = '';
-            populateAdminForm();
+            applySettingsToUI();
             navigateTo('view-admin-dashboard');
             showToast('Selamat datang di Dashboard Administrator!', 'success');
           } else {
@@ -2080,7 +2098,7 @@
         if (password === 'admin123') {
           STATE.role = 'admin';
           if (passInput) passInput.value = '';
-          populateAdminForm();
+          applySettingsToUI();
           navigateTo('view-admin-dashboard');
           showToast('Masuk sebagai Admin (Preview Lokal)', 'success');
         } else {
@@ -2095,18 +2113,14 @@
       const currentPassword = oldInput ? oldInput.value.trim() : '';
       const newPassword = newInput ? newInput.value.trim() : '';
 
-      if (!currentPassword || !newPassword) {
-        showToast('Isi kata sandi lama dan kata sandi baru!', 'warning');
-        return;
-      }
-      if (newPassword.length < 4) {
-        showToast('Kata sandi baru minimal 4 karakter.', 'warning');
-        return;
-      }
+      if (!currentPassword) return showToast('Masukkan kata sandi lama terlebih dahulu!', 'warning');
+      if (newPassword.length < 4) return showToast('Kata sandi baru minimal 4 karakter!', 'warning');
 
       const btn = document.getElementById('btn-change-password');
-      btn.disabled = true;
-      btn.textContent = 'Memperbarui...';
+      if (btn) {
+        btn.disabled = true;
+        btn.innerHTML = '<span>Memperbarui Sandi...</span>';
+      }
 
       if (isGAS || (GAS_WEBAPP_URL && GAS_WEBAPP_URL.indexOf('http') === 0)) {
         try {
@@ -2115,54 +2129,47 @@
           if (newInput) newInput.value = '';
           showToast('Kata sandi admin berhasil diperbarui di PropertiesService!', 'success');
         } catch (err) {
-          showToast(err.message, 'warning');
+          showToast('Gagal mengganti sandi: ' + err.message, 'warning');
         } finally {
+          if (btn) {
+            btn.disabled = false;
+            btn.innerHTML = '<i data-lucide="shield-alert" class="w-3.5 h-3.5 text-brand-lime"></i><span>Perbarui Kata Sandi Admin</span>';
+            lucide.createIcons();
+          }
+        }
+      } else {
+        if (oldInput) oldInput.value = '';
+        if (newInput) newInput.value = '';
+        if (btn) {
           btn.disabled = false;
           btn.innerHTML = '<i data-lucide="shield-alert" class="w-3.5 h-3.5 text-brand-lime"></i><span>Perbarui Kata Sandi Admin</span>';
           lucide.createIcons();
         }
-      } else {
-        btn.disabled = false;
-        btn.innerHTML = '<i data-lucide="shield-alert" class="w-3.5 h-3.5 text-brand-lime"></i><span>Perbarui Kata Sandi Admin</span>';
-        lucide.createIcons();
-        if (oldInput) oldInput.value = '';
-        if (newInput) newInput.value = '';
-        showToast('Fitur ubah sandi aktif setelah deploy ke Google Apps Script.', 'info');
+        showToast('Perubahan sandi memerlukan koneksi Google Apps Script.', 'info');
       }
     }
 
     function updateGalleryFrameFilterOptions() {
       const select = document.getElementById('gallery-frame-filter');
       if (!select) return;
-      const previousVal = select.value || 'all';
+      const currentVal = select.value || 'all';
+      const uniqueFrames = Array.from(new Set(STATE.gallery.map(item => item.frameType).filter(Boolean)));
 
-      const frameNamesSet = new Set();
-      getAllAvailableFrames().forEach(f => {
-        if (f && f.name) frameNamesSet.add(f.name);
-      });
-      STATE.gallery.forEach(item => {
-        if (item && item.frameType) frameNamesSet.add(item.frameType);
-      });
+      select.innerHTML = `<option value="all">Semua Jenis Bingkai (${STATE.gallery.length})</option>` +
+        uniqueFrames.map(fName => `<option value="${fName}">${fName}</option>`).join('');
 
-      const optionsHtml = ['<option value="all">Semua Jenis Bingkai</option>'];
-      Array.from(frameNamesSet).forEach(name => {
-        const escaped = name.replace(/"/g, '&quot;');
-        optionsHtml.push(`<option value="${escaped}">${escaped}</option>`);
-      });
-
-      select.innerHTML = optionsHtml.join('');
-      if (Array.from(frameNamesSet).includes(previousVal)) {
-        select.value = previousVal;
+      if (uniqueFrames.includes(currentVal)) {
+        select.value = currentVal;
       } else {
         select.value = 'all';
       }
     }
 
     function resetGalleryFilters() {
-      const searchEl = document.getElementById('gallery-search-input');
-      const frameEl = document.getElementById('gallery-frame-filter');
-      if (searchEl) searchEl.value = '';
-      if (frameEl) frameEl.value = 'all';
+      const searchInput = document.getElementById('gallery-search-input');
+      const frameSelect = document.getElementById('gallery-frame-filter');
+      if (searchInput) searchInput.value = '';
+      if (frameSelect) frameSelect.value = 'all';
       renderGalleryGrid();
     }
 
@@ -2179,19 +2186,24 @@
       const searchEl = document.getElementById('gallery-search-input');
       const frameFilterEl = document.getElementById('gallery-frame-filter');
       const query = searchEl ? searchEl.value.trim().toLowerCase() : '';
-      const selectedFrameType = frameFilterEl ? frameFilterEl.value : 'all';
+      const selectedFrame = frameFilterEl ? frameFilterEl.value : 'all';
 
-      const filteredGallery = STATE.gallery.filter(item => {
-        const matchFrame = selectedFrameType === 'all' || String(item.frameType || '') === selectedFrameType;
-        const nameStr = String(item.guestName || '').toLowerCase();
-        const greetStr = String(item.greetingMessage || '').toLowerCase();
-        const matchQuery = !query || nameStr.includes(query) || greetStr.includes(query);
+      const resetFilterBtn = document.getElementById('btn-reset-gallery-filter');
+      if (resetFilterBtn) {
+        resetFilterBtn.classList.toggle('hidden', !(query || selectedFrame !== 'all'));
+      }
+
+      const filteredPhotos = STATE.gallery.filter(photo => {
+        const matchFrame = selectedFrame === 'all' || photo.frameType === selectedFrame;
+        const matchQuery = !query ||
+          (photo.guestName && photo.guestName.toLowerCase().includes(query)) ||
+          (photo.greetingMessage && photo.greetingMessage.toLowerCase().includes(query));
         return matchFrame && matchQuery;
       });
 
-      const countEl = document.getElementById('gallery-filtered-count');
-      if (countEl) {
-        countEl.textContent = `${filteredGallery.length} Foto`;
+      const summaryEl = document.getElementById('gallery-filter-summary');
+      if (summaryEl) {
+        summaryEl.textContent = `Menampilkan ${filteredPhotos.length} dari ${STATE.gallery.length} foto`;
       }
 
       if (STATE.gallery.length === 0) {
@@ -2208,42 +2220,41 @@
         return;
       }
 
-      if (filteredGallery.length === 0) {
+      if (filteredPhotos.length === 0) {
         grid.innerHTML = `
-          <div class="col-span-full rounded-[24px] bg-white text-brand-dark p-10 text-center shadow-soft">
-            <div class="w-14 h-14 rounded-full bg-brand-bg mx-auto flex items-center justify-center mb-3">
-              <i data-lucide="search-x" class="w-6 h-6 text-brand-muted"></i>
-            </div>
-            <h3 class="font-bold text-base">Foto Tidak Ditemukan</h3>
-            <p class="text-xs text-brand-muted mt-1">Tidak ada hasil yang cocok dengan kata kunci atau filter bingkai tersebut.</p>
+          <div class="col-span-full rounded-[24px] bg-white text-brand-dark p-8 text-center shadow-soft">
+            <p class="font-bold text-sm">Tidak ada foto yang cocok dengan pencarian Anda.</p>
+            <button type="button" onclick="resetGalleryFilters()" class="mt-3 px-4 py-2 rounded-xl bg-brand-blue text-white text-xs font-bold">
+              Tampilkan Semua Foto
+            </button>
           </div>
         `;
         lucide.createIcons();
         return;
       }
 
-      grid.innerHTML = filteredGallery.map(item => {
-        const safeName = (item.guestName || 'Tamu').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-        const safeFrame = (item.frameType || 'Bingkai').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-        const adminDeleteBtn = isAdmin ? `
-          <button type="button" onclick="event.stopPropagation(); deleteGalleryPhotoAction('${item.id}')" title="Hapus Foto Ini"
-            class="absolute top-2 right-2 z-10 w-8 h-8 rounded-full bg-red-600/95 text-white shadow-md flex items-center justify-center hover:bg-red-700 active:scale-90 transition">
-            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
-          </button>
-        ` : '';
+      grid.innerHTML = filteredPhotos.map(photo => {
+        const safeId = String(photo.id || '');
+        const deleteBtnHtml = isAdmin
+          ? `<button type="button" onclick="event.stopPropagation(); deleteGalleryPhotoAction('${safeId}')" class="absolute top-2 right-2 z-10 w-8 h-8 rounded-full bg-red-600/90 text-white flex items-center justify-center shadow-md hover:bg-red-700 active:scale-90 transition" title="Hapus Foto">
+              <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+            </button>`
+          : '';
+
+        const syncBadgeHtml = photo.isSyncing
+          ? `<span class="absolute top-2 left-2 z-10 px-2 py-0.5 rounded-full bg-brand-lime text-brand-dark text-[9px] font-extrabold shadow">Menyimpan...</span>`
+          : '';
 
         return `
-          <div onclick="openPhotoModal('${item.id}')" class="group relative rounded-[22px] bg-white text-brand-dark p-2.5 shadow-soft border border-black/5 cursor-pointer hover:-translate-y-1 transition flex flex-col justify-between">
-            ${adminDeleteBtn}
-            <div class="aspect-[3/4] w-full rounded-2xl overflow-hidden bg-brand-bg flex items-center justify-center">
-              <img src="${item.imageUrl}" alt="${safeName}" loading="lazy" class="w-full h-full object-contain group-hover:scale-105 transition duration-300">
+          <div onclick="openPhotoModal('${safeId}')" class="group relative rounded-[22px] bg-white text-brand-dark p-2.5 shadow-soft border border-black/5 cursor-pointer hover:-translate-y-0.5 transition flex flex-col justify-between gap-2">
+            ${syncBadgeHtml}
+            ${deleteBtnHtml}
+            <div class="w-full aspect-[3/4] rounded-xl overflow-hidden bg-brand-bg flex items-center justify-center">
+              <img src="${photo.imageUrl}" alt="${photo.guestName || 'Foto Tamu'}" loading="lazy" class="w-full h-full object-cover group-hover:scale-[1.03] transition duration-300">
             </div>
-            <div class="pt-2.5 px-1 space-y-0.5">
-              <p class="text-xs font-extrabold truncate">${safeName}</p>
-              <div class="flex items-center justify-between gap-1 text-[10px] text-brand-muted">
-                <span class="truncate">${safeFrame}</span>
-                <span class="shrink-0">${item.timestamp || ''}</span>
-              </div>
+            <div class="px-1 pb-0.5 min-w-0">
+              <p class="text-xs font-extrabold truncate">${photo.guestName || 'Tamu'}</p>
+              <p class="text-[10px] text-brand-muted truncate">${photo.frameType || 'Bingkai'} • ${photo.timestamp || ''}</p>
             </div>
           </div>
         `;
@@ -2253,17 +2264,17 @@
     }
 
     function openPhotoModal(photoId) {
-      const item = STATE.gallery.find(p => String(p.id) === String(photoId));
-      if (!item) return;
+      const photo = STATE.gallery.find(p => String(p.id) === String(photoId));
+      if (!photo) return;
+      STATE.modalPhoto = photo;
 
-      STATE.activeModalPhoto = item;
-      document.getElementById('modal-guest-name').textContent = item.guestName || 'Tamu Acara';
-      document.getElementById('modal-guest-meta').textContent = `${item.frameType || ''} • ${item.timestamp || ''}`;
-      document.getElementById('modal-photo-img').src = item.imageUrl;
+      document.getElementById('modal-guest-name').textContent = photo.guestName || 'Tamu';
+      document.getElementById('modal-guest-meta').textContent = `${photo.frameType || 'Bingkai'} • ${photo.timestamp || ''}`;
+      document.getElementById('modal-photo-img').src = photo.imageUrl;
 
-      const delBtn = document.getElementById('modal-delete-btn');
-      if (delBtn) {
-        delBtn.classList.toggle('hidden', STATE.role !== 'admin');
+      const adminDelBtn = document.getElementById('modal-admin-delete-btn');
+      if (adminDelBtn) {
+        adminDelBtn.classList.toggle('hidden', STATE.role !== 'admin');
       }
 
       document.getElementById('photo-modal').classList.remove('hidden');
@@ -2271,27 +2282,31 @@
     }
 
     function closePhotoModal() {
-      STATE.activeModalPhoto = null;
       document.getElementById('photo-modal').classList.add('hidden');
+      STATE.modalPhoto = null;
+    }
+
+    function shareModalPhoto() {
+      if (!STATE.modalPhoto) return;
+      const safeName = (STATE.modalPhoto.guestName || 'Tamu').replace(/[^a-zA-Z0-9_-]/g, '_');
+      shareImageToMobile(STATE.modalPhoto.imageUrl, `SnapVibe_${safeName}.jpg`, STATE.modalPhoto.guestName);
+    }
+
+    function downloadModalPhoto() {
+      if (!STATE.modalPhoto) return;
+      const safeName = (STATE.modalPhoto.guestName || 'Tamu').replace(/[^a-zA-Z0-9_-]/g, '_');
+      triggerInstantDownload(STATE.modalPhoto.imageUrl, `SnapVibe_${safeName}.jpg`);
     }
 
     async function deleteModalPhotoAction() {
-      if (!STATE.activeModalPhoto) return;
-      const targetId = STATE.activeModalPhoto.id;
+      if (!STATE.modalPhoto) return;
+      const targetId = STATE.modalPhoto.id;
       closePhotoModal();
       await deleteGalleryPhotoAction(targetId);
     }
 
     async function deleteGalleryPhotoAction(photoId) {
       if (STATE.role !== 'admin') return;
-      const item = STATE.gallery.find(p => String(p.id) === String(photoId));
-      const label = item ? item.guestName : 'foto ini';
-
-      if (!confirm(`Hapus foto milik "${label}" secara permanen dari Galeri & Google Drive?`)) {
-        return;
-      }
-
-      // Optimistic UI: langsung hapus dari tampilan galeri secara instan
       const backupGallery = [...STATE.gallery];
       STATE.gallery = STATE.gallery.filter(p => String(p.id) !== String(photoId));
       saveCachedAppData();
@@ -2300,7 +2315,7 @@
       if (isGAS || (GAS_WEBAPP_URL && GAS_WEBAPP_URL.indexOf('http') === 0)) {
         try {
           await callBackend('deleteGalleryPhoto', { photoId });
-          showToast('Foto berhasil dihapus dari Galeri & Drive!', 'success');
+          showToast('Foto berhasil dihapus dari galeri & Google Drive.', 'success');
         } catch (err) {
           STATE.gallery = backupGallery;
           saveCachedAppData();
@@ -2308,37 +2323,32 @@
           showToast('Gagal menghapus foto: ' + err.message, 'warning');
         }
       } else {
-        showToast('Foto dihapus (Preview Lokal)', 'info');
+        showToast('Foto dihapus dari galeri (Preview Lokal).', 'info');
       }
     }
 
     function updateFrameUploadDimensionHint() {
       const checkedLayoutRadio = document.querySelector('input[name="admin-frame-layout-size"]:checked');
       const layoutMode = checkedLayoutRadio ? checkedLayoutRadio.value : (STATE.settings.frameLayoutSize || 'original');
-      const frameLayoutSelect = document.getElementById('custom-frame-layout');
-      const selectedType = frameLayoutSelect ? frameLayoutSelect.value.split('|')[0] : 'polaroid';
 
       const badgeEl = document.getElementById('frame-upload-mode-badge');
-      const hintEl = document.getElementById('frame-upload-dimension-hint');
-      if (!badgeEl || !hintEl) return;
+      const hintPolaroid = document.getElementById('hint-frame-polaroid');
+      const hint4r = document.getElementById('hint-frame-4r');
+      const hintStrip = document.getElementById('hint-frame-strip');
+      if (!badgeEl) return;
 
       if (layoutMode === 'story-9-16') {
         badgeEl.textContent = 'Portrait 9:16';
         badgeEl.className = 'px-2 py-0.5 rounded-full bg-brand-lime text-brand-dark text-[10px] font-extrabold uppercase shrink-0';
-        const slotDesc = selectedType === 'strip'
-          ? '3 foto vertikal'
-          : (selectedType === '4r' ? '2 foto bertumpuk' : '1 foto portrait besar');
-        hintEl.innerHTML = `Rekomendasi ukuran sesuai mode aktif (<strong>Portrait 9:16 Insta Story</strong>): unggah PNG <strong>1080 × 1920 px</strong> (rasio 9:16) dengan area transparan untuk <strong>${slotDesc}</strong>.`;
+        if (hintPolaroid) hintPolaroid.innerHTML = 'Mode <strong>Portrait 9:16</strong>: unggah PNG <strong>1080 × 1920 px</strong> dengan 1 area foto portrait transparan.';
+        if (hint4r) hint4r.innerHTML = 'Mode <strong>Portrait 9:16</strong>: unggah PNG <strong>1080 × 1920 px</strong> dengan 2 area foto bertumpuk transparan.';
+        if (hintStrip) hintStrip.innerHTML = 'Mode <strong>Portrait 9:16</strong>: unggah PNG <strong>1080 × 1920 px</strong> dengan 3 area foto vertikal transparan.';
       } else {
         badgeEl.textContent = 'Size Original';
         badgeEl.className = 'px-2 py-0.5 rounded-full bg-brand-blue/10 text-brand-blue text-[10px] font-extrabold uppercase shrink-0';
-        if (selectedType === 'strip') {
-          hintEl.innerHTML = `Rekomendasi ukuran sesuai mode aktif (<strong>Size Original • Photo Strip</strong>): unggah PNG <strong>600 × 1800 px</strong> (rasio 1:3) dengan 3 lubang foto transparan.`;
-        } else if (selectedType === '4r') {
-          hintEl.innerHTML = `Rekomendasi ukuran sesuai mode aktif (<strong>Size Original • 4R Duo</strong>): unggah PNG <strong>1000 × 1500 px</strong> (rasio 2:3) dengan 2 lubang foto transparan.`;
-        } else {
-          hintEl.innerHTML = `Rekomendasi ukuran sesuai mode aktif (<strong>Size Original • Polaroid / 4R</strong>): unggah PNG <strong>1000 × 1500 px</strong> (rasio 2:3) dengan 1 lubang foto transparan.`;
-        }
+        if (hintPolaroid) hintPolaroid.innerHTML = 'Mode <strong>Size Original</strong>: unggah PNG <strong>1000 × 1500 px</strong> (rasio 2:3) dengan 1 area foto transparan.';
+        if (hint4r) hint4r.innerHTML = 'Mode <strong>Size Original</strong>: unggah PNG <strong>1000 × 1500 px</strong> (rasio 2:3) dengan 2 area foto transparan.';
+        if (hintStrip) hintStrip.innerHTML = 'Mode <strong>Size Original</strong>: unggah PNG <strong>600 × 1800 px</strong> (rasio 1:3) dengan 3 area foto transparan.';
       }
     }
 
@@ -2390,33 +2400,30 @@
         allowGuestFilter: document.getElementById('admin-allow-guest-filter').checked ? 'true' : 'false'
       };
 
-      // Optimistic UI: terapkan pengaturan langsung tanpa menunggu server
-      const prevSettings = { ...STATE.settings };
+      const btn = document.getElementById('btn-save-settings');
+      btn.disabled = true;
+      btn.innerHTML = '<span>Menyimpan...</span>';
+
+      // Optimistic UI: langsung terapkan ke tampilan tanpa menunggu server
       STATE.settings = { ...STATE.settings, ...newSettings };
       saveCachedAppData();
       applySettingsToUI();
 
-      const btn = document.getElementById('btn-save-settings');
-      btn.disabled = true;
-      btn.textContent = 'Menyinkronkan...';
-
       if (isGAS || (GAS_WEBAPP_URL && GAS_WEBAPP_URL.indexOf('http') === 0)) {
         try {
           await callBackend('saveAdminSettings', newSettings);
-          btn.disabled = false;
-          btn.textContent = 'Simpan Pengaturan Tampilan';
           showToast('Pengaturan berhasil disimpan & diterapkan!', 'success');
         } catch (err) {
-          STATE.settings = prevSettings;
-          saveCachedAppData();
-          applySettingsToUI();
+          showToast('Gagal menyimpan ke server: ' + err.message, 'warning');
+        } finally {
           btn.disabled = false;
-          btn.textContent = 'Simpan Pengaturan Tampilan';
-          showToast('Gagal menyimpan: ' + err.message, 'warning');
+          btn.innerHTML = '<i data-lucide="save" class="w-4 h-4 text-brand-lime"></i><span>Simpan Pengaturan Tampilan</span>';
+          lucide.createIcons();
         }
       } else {
         btn.disabled = false;
-        btn.textContent = 'Simpan Pengaturan Tampilan';
+        btn.innerHTML = '<i data-lucide="save" class="w-4 h-4 text-brand-lime"></i><span>Simpan Pengaturan Tampilan</span>';
+        lucide.createIcons();
         showToast('Pengaturan diterapkan (Preview Lokal)', 'success');
       }
     }
@@ -2442,16 +2449,17 @@
         confirmBtn.textContent = 'Mereset...';
       }
 
+      STATE.settings = { ...defaultPayload };
+      saveCachedAppData();
+      applySettingsToUI();
+      toggleResetSettingsConfirm(false);
+
       if (isGAS || (GAS_WEBAPP_URL && GAS_WEBAPP_URL.indexOf('http') === 0)) {
         try {
           await callBackend('saveAdminSettings', defaultPayload);
-          STATE.settings = { ...defaultPayload };
-          saveCachedAppData();
-          applySettingsToUI();
-          toggleResetSettingsConfirm(false);
           showToast('Semua setelan berhasil dikembalikan ke default!', 'success');
         } catch (err) {
-          showToast('Gagal mereset setelan: ' + err.message, 'warning');
+          showToast('Gagal mereset setelan di server: ' + err.message, 'warning');
         } finally {
           if (confirmBtn) {
             confirmBtn.disabled = false;
@@ -2459,10 +2467,6 @@
           }
         }
       } else {
-        STATE.settings = { ...defaultPayload };
-        saveCachedAppData();
-        applySettingsToUI();
-        toggleResetSettingsConfirm(false);
         if (confirmBtn) {
           confirmBtn.disabled = false;
           confirmBtn.textContent = 'Ya, Reset Sekarang';
@@ -2520,126 +2524,154 @@
     }
 
     async function removeThemeBackgroundAction() {
+      STATE.settings.themeBgUrl = '';
+      STATE.settings.themeMode = 'light-vibrant';
+      saveCachedAppData();
+      applySettingsToUI();
+
       if (isGAS || (GAS_WEBAPP_URL && GAS_WEBAPP_URL.indexOf('http') === 0)) {
         try {
           await callBackend('removeThemeBackground');
-          STATE.settings.themeBgUrl = '';
-          STATE.settings.themeMode = 'light-vibrant';
-          saveCachedAppData();
-          applySettingsToUI();
           showToast('Background kustom dihapus.', 'info');
         } catch (err) {
-          showToast('Gagal menghapus background: ' + err.message, 'warning');
+          showToast('Gagal menghapus background di server: ' + err.message, 'warning');
         }
       } else {
-        STATE.settings.themeBgUrl = '';
-        STATE.settings.themeMode = 'light-vibrant';
-        applySettingsToUI();
         showToast('Background kustom dihapus.', 'info');
       }
     }
 
-    function uploadCustomFrameAction() {
-      const name = document.getElementById('custom-frame-name').value.trim();
-      const layoutVal = document.getElementById('custom-frame-layout').value;
-      const fileInput = document.getElementById('custom-frame-file');
+    function uploadFrameSlotAction(slotType, photoCount) {
+      const nameInput = document.getElementById(`frame-name-${slotType}`);
+      const fileInput = document.getElementById(`frame-file-${slotType}`);
+      const defaultTitles = {
+        polaroid: 'Bingkai 1 Foto Kustom',
+        '4r': 'Bingkai 2 Foto Kustom',
+        strip: 'Bingkai 3 Foto Kustom'
+      };
+      const name = (nameInput && nameInput.value.trim()) ? nameInput.value.trim() : defaultTitles[slotType];
 
-      if (!name) return showToast('Isi nama desain bingkai terlebih dahulu!', 'warning');
-      if (!fileInput.files || !fileInput.files[0]) return showToast('Pilih file gambar PNG transparan!', 'warning');
+      if (!fileInput || !fileInput.files || !fileInput.files[0]) {
+        return showToast('Pilih file gambar PNG transparan terlebih dahulu!', 'warning');
+      }
 
-      const [type, countStr] = layoutVal.split('|');
-      const photoCount = parseInt(countStr, 10);
       const file = fileInput.files[0];
+      const existingFrames = STATE.customFrames.filter(f => f.type === slotType || Number(f.photoCount) === photoCount);
 
       const reader = new FileReader();
       reader.onload = async function(e) {
         const base64 = e.target.result;
-        const btn = document.getElementById('btn-upload-frame');
+        const btn = document.getElementById(`btn-upload-${slotType}`);
         btn.disabled = true;
-        btn.innerHTML = '<span>Mengunggah ke Drive...</span>';
+        btn.innerHTML = '<span>Mengunggah...</span>';
 
-        const payload = { name, type, photoCount, base64 };
+        const payload = { name, type: slotType, photoCount, base64 };
 
         if (isGAS || (GAS_WEBAPP_URL && GAS_WEBAPP_URL.indexOf('http') === 0)) {
           try {
+            for (const oldFrame of existingFrames) {
+              try {
+                await callBackend('deleteCustomFrame', { frameId: oldFrame.id });
+              } catch (delErr) {}
+            }
+
             const res = await callBackend('uploadCustomFrame', payload);
             btn.disabled = false;
-            btn.innerHTML = '<i data-lucide="upload-cloud" class="w-4 h-4 text-brand-lime"></i><span>Unggah & Aktifkan Bingkai</span>';
+            btn.innerHTML = '<i data-lucide="upload-cloud" class="w-3.5 h-3.5 text-brand-lime"></i><span>Unggah</span>';
             lucide.createIcons();
+
             if (res && res.frame) {
+              STATE.customFrames = STATE.customFrames.filter(f => !(f.type === slotType || Number(f.photoCount) === photoCount));
               STATE.customFrames.push(res.frame);
               saveCachedAppData();
               applySettingsToUI();
-              document.getElementById('custom-frame-name').value = '';
+              if (nameInput) nameInput.value = '';
               fileInput.value = '';
-              showToast('Bingkai kustom berhasil ditambahkan!', 'success');
+              showToast(`Bingkai ${photoCount} Foto berhasil diperbarui!`, 'success');
             }
           } catch (err) {
             btn.disabled = false;
-            btn.innerHTML = '<i data-lucide="upload-cloud" class="w-4 h-4 text-brand-lime"></i><span>Unggah & Aktifkan Bingkai</span>';
+            btn.innerHTML = '<i data-lucide="upload-cloud" class="w-3.5 h-3.5 text-brand-lime"></i><span>Unggah</span>';
             lucide.createIcons();
             showToast('Gagal unggah bingkai: ' + err.message, 'warning');
           }
         } else {
           btn.disabled = false;
+          btn.innerHTML = '<i data-lucide="upload-cloud" class="w-3.5 h-3.5 text-brand-lime"></i><span>Unggah</span>';
+          lucide.createIcons();
+          STATE.customFrames = STATE.customFrames.filter(f => !(f.type === slotType || Number(f.photoCount) === photoCount));
           STATE.customFrames.push({
             id: 'CUST-' + Date.now(),
             name,
-            type,
+            type: slotType,
             photoCount,
             imageUrl: base64
           });
           applySettingsToUI();
-          document.getElementById('custom-frame-name').value = '';
+          if (nameInput) nameInput.value = '';
           fileInput.value = '';
-          showToast('Bingkai kustom ditambahkan (Preview Lokal)', 'success');
+          showToast(`Bingkai ${photoCount} Foto diterapkan (Preview Lokal)`, 'success');
         }
       };
       reader.readAsDataURL(file);
     }
 
     function renderAdminCustomFramesList() {
-      const container = document.getElementById('admin-custom-frames-list');
-      if (!container) return;
+      const slots = [
+        { type: 'polaroid', count: 1 },
+        { type: '4r', count: 2 },
+        { type: 'strip', count: 3 }
+      ];
 
-      if (STATE.customFrames.length === 0) {
-        container.innerHTML = `<p class="text-xs text-brand-muted italic">Belum ada bingkai kustom diunggah.</p>`;
-        return;
-      }
+      slots.forEach(slot => {
+        const matched = STATE.customFrames.find(f => f.type === slot.type || Number(f.photoCount) === slot.count);
+        const statusEl = document.getElementById(`slot-status-${slot.type}`);
+        const previewBox = document.getElementById(`preview-box-${slot.type}`);
+        const previewImg = document.getElementById(`preview-img-${slot.type}`);
+        const previewName = document.getElementById(`preview-name-${slot.type}`);
 
-      container.innerHTML = STATE.customFrames.map(f => `
-        <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-brand-bg">
-          <div class="flex items-center gap-2.5 min-w-0">
-            <img src="${f.imageUrl}" alt="${f.name}" class="w-9 h-9 rounded-lg object-contain bg-white border border-gray-200 shrink-0">
-            <div class="min-w-0">
-              <p class="text-xs font-bold truncate">${f.name}</p>
-              <p class="text-[10px] text-brand-muted uppercase">${f.type} • ${f.photoCount} Foto</p>
-            </div>
-          </div>
-          <button type="button" onclick="deleteCustomFrameAction('${f.id}')" class="px-2.5 py-1.5 rounded-lg bg-red-50 text-red-600 text-[11px] font-bold hover:bg-red-100 shrink-0 transition">
-            Hapus
-          </button>
-        </div>
-      `).join('');
+        if (!statusEl || !previewBox) return;
+
+        if (matched) {
+          statusEl.textContent = 'Terpasang';
+          statusEl.className = 'px-2 py-0.5 rounded-full bg-brand-lime text-brand-dark text-[10px] font-extrabold';
+          previewBox.classList.remove('hidden');
+          if (previewImg) previewImg.src = matched.imageUrl;
+          if (previewName) previewName.textContent = matched.name;
+        } else {
+          statusEl.textContent = 'Default';
+          statusEl.className = 'px-2 py-0.5 rounded-full bg-gray-200 text-brand-muted text-[10px] font-bold';
+          previewBox.classList.add('hidden');
+          if (previewImg) previewImg.src = '';
+        }
+      });
+
       lucide.createIcons();
     }
 
-    async function deleteCustomFrameAction(frameId) {
+    async function deleteFrameSlotAction(slotType, photoCount) {
+      const targets = STATE.customFrames.filter(f => f.type === slotType || Number(f.photoCount) === photoCount);
+      if (targets.length === 0) return;
+
       const backupFrames = [...STATE.customFrames];
-      STATE.customFrames = STATE.customFrames.filter(f => f.id !== frameId);
+      STATE.customFrames = STATE.customFrames.filter(f => !(f.type === slotType || Number(f.photoCount) === photoCount));
       saveCachedAppData();
       applySettingsToUI();
 
       if (isGAS || (GAS_WEBAPP_URL && GAS_WEBAPP_URL.indexOf('http') === 0)) {
         try {
-          await callBackend('deleteCustomFrame', { frameId });
-          showToast('Bingkai dihapus.', 'info');
+          for (const frame of targets) {
+            await callBackend('deleteCustomFrame', { frameId: frame.id });
+          }
+          showToast(`Bingkai kustom ${photoCount} Foto dihapus (kembali ke bingkai bawaan).`, 'info');
         } catch (err) {
           STATE.customFrames = backupFrames;
           saveCachedAppData();
           applySettingsToUI();
           showToast('Gagal menghapus bingkai: ' + err.message, 'warning');
         }
+      } else {
+        showToast(`Bingkai ${photoCount} Foto dihapus (Preview Lokal)`, 'info');
       }
     }
   </script>
