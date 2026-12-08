@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>Virtual Photobooth By IT SICA</title>
-  
+
   <!-- Tailwind CSS & Google Fonts -->
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -20,10 +20,10 @@
           },
           colors: {
             brand: {
-              bg: '#F4F4F0',       // Off-white warm background
-              blue: '#264EE4',     // Royal Electric Blue
-              lime: '#D2F855',     // Acid Lime Highlight
-              dark: '#18191C',     // Charcoal Dark
+              bg: '#F4F4F0',
+              blue: '#264EE4',
+              lime: '#D2F855',
+              dark: '#18191C',
               card: '#FFFFFF',
               muted: '#71747D'
             }
@@ -55,7 +55,6 @@
       line-height: 1.45;
     }
 
-    /* Variasi Tema Dinamis dari Admin */
     body.theme-royal-blue {
       background: linear-gradient(160deg, #1E3EC4 0%, #264EE4 55%, #162B87 100%);
       color: #FFFFFF;
@@ -69,13 +68,11 @@
       color: #FFFFFF;
     }
 
-    /* Filter Kamera Real-time */
     .filter-normal { filter: none; }
     .filter-bw { filter: grayscale(100%) contrast(120%); }
     .filter-classic { filter: sepia(45%) contrast(105%) brightness(102%) saturate(85%); }
     .filter-cinematic { filter: contrast(115%) saturate(125%) hue-rotate(-8deg) brightness(96%); }
 
-    /* Live Frame Overlay di dalam Viewfinder Kamera */
     .live-frame-stage {
       position: relative;
       display: flex;
@@ -142,7 +139,6 @@
       line-height: 1.15;
     }
 
-    /* Animasi Mesin Cetak Foto (GPU-accelerated & smooth) */
     @keyframes printPhotoSlideSmooth {
       0% {
         transform: translate3d(0, -102%, 0);
@@ -172,7 +168,6 @@
       }
     }
 
-    /* Flash Kamera Effect */
     @keyframes cameraFlash {
       0% { opacity: 0.95; }
       100% { opacity: 0; }
@@ -181,12 +176,10 @@
       animation: cameraFlash 0.45s ease-out forwards;
     }
 
-    /* Custom Scrollbar */
     ::-webkit-scrollbar { width: 6px; height: 6px; }
     ::-webkit-scrollbar-track { background: transparent; }
     ::-webkit-scrollbar-thumb { background: rgba(113, 116, 125, 0.3); border-radius: 99px; }
 
-    /* Carousel Bingkai Scroll Smooth ke Samping */
     .frame-carousel-track {
       display: flex;
       gap: 0;
@@ -232,12 +225,12 @@
 </head>
 <body class="min-h-screen flex flex-col justify-between transition-colors duration-300 relative">
 
-  <!-- LAYER BACKGROUND TEMA KUSTOM (RESPONSIF MOBILE & DESKTOP) -->
+  <!-- LAYER BACKGROUND TEMA KUSTOM -->
   <div id="custom-bg-layer" class="hidden fixed inset-0 -z-10 bg-cover bg-center bg-no-repeat transition-all duration-500">
     <div class="absolute inset-0 bg-black/35 backdrop-blur-[1px]"></div>
   </div>
 
-  <!-- TOAST NOTIFICATION (Pengganti alert) -->
+  <!-- TOAST NOTIFICATION -->
   <div id="toast-container" class="fixed top-5 left-1/2 -translate-x-1/2 z-50 flex flex-col gap-2 w-[90%] max-w-sm pointer-events-none"></div>
 
   <!-- FLASH OVERLAY -->
@@ -246,12 +239,9 @@
   <!-- MAIN CONTAINER -->
   <main class="flex-1 w-full max-w-4xl mx-auto px-5 py-6 flex flex-col">
 
-    <!-- =====================================================================
-         VIEW 1: HALAMAN AWAL (PILIH MODE TAMU / ADMINISTRATOR & BERANDA)
-         ===================================================================== -->
+    <!-- VIEW 1: HALAMAN AWAL -->
     <section id="view-role-select" class="view-section flex-1 flex flex-col justify-center py-4">
       <div class="max-w-xl mx-auto w-full space-y-6">
-        <!-- Hero Banner Acara -->
         <div class="rounded-[28px] bg-white text-brand-dark p-6 sm:p-8 shadow-soft space-y-3 text-center">
           <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-brand-lime text-brand-dark text-[11px] font-extrabold uppercase tracking-wide">
             <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
@@ -265,7 +255,6 @@
           </p>
         </div>
 
-        <!-- Kartu Masuk Tamu & Administrator -->
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <button type="button" onclick="STATE.role='guest'; navigateTo('view-guest-setup')" class="rounded-[24px] bg-brand-blue text-white p-5 sm:p-6 shadow-glow-blue hover:brightness-110 active:scale-[0.99] transition text-left flex flex-col justify-between gap-4">
             <div class="w-11 h-11 rounded-2xl bg-white/15 flex items-center justify-center text-brand-lime">
@@ -291,7 +280,6 @@
           </button>
         </div>
 
-        <!-- Akses Panel Administrator -->
         <div class="rounded-[24px] bg-white text-brand-dark p-4 sm:p-5 shadow-soft border border-black/5">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div class="flex items-center gap-2.5 min-w-0">
@@ -314,12 +302,9 @@
       </div>
     </section>
 
-    <!-- =====================================================================
-         VIEW 2: HALAMAN KEDUA TAMU (INPUT NAMA/SOSMED & LANJUT PILIH BINGKAI)
-         ===================================================================== -->
+    <!-- VIEW 2: INPUT IDENTITAS TAMU -->
     <section id="view-guest-setup" class="view-section hidden flex-1 flex flex-col py-2">
       <div class="max-w-xl mx-auto w-full space-y-6">
-        <!-- Step Header -->
         <div class="flex items-center gap-3">
           <button type="button" onclick="navigateTo('view-role-select')" class="w-10 h-10 shrink-0 rounded-full bg-white text-brand-dark shadow-soft flex items-center justify-center">
             <i data-lucide="arrow-left" class="w-5 h-5"></i>
@@ -330,7 +315,6 @@
           </div>
         </div>
 
-        <!-- Form Nama & Kata-kata / Ucapan -->
         <div class="rounded-[24px] bg-white text-brand-dark p-5 sm:p-6 shadow-soft space-y-4">
           <div class="flex items-center gap-2 text-brand-blue font-bold text-sm leading-snug">
             <i data-lucide="user-check" class="w-4 h-4 shrink-0"></i>
@@ -339,34 +323,30 @@
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div class="min-w-0">
               <label class="block text-xs font-semibold text-brand-muted mb-1.5 leading-snug">Nama Lengkap / Panggilan *</label>
-              <input type="text" id="guest-name-input" placeholder="Contoh: Raka Pratama" 
+              <input type="text" id="guest-name-input" placeholder="Contoh: Raka Pratama"
                 class="w-full min-w-0 px-4 py-3 rounded-xl bg-brand-bg text-brand-dark text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-brand-blue">
             </div>
             <div class="min-w-0">
               <label class="block text-xs font-semibold text-brand-muted mb-1.5 leading-snug">Kata-kata / Ucapan (Opsional)</label>
-              <input type="text" id="guest-greeting-input" placeholder="Contoh: Selamat berbahagia & sukses selalu!" 
+              <input type="text" id="guest-greeting-input" placeholder="Contoh: Selamat berbahagia & sukses selalu!"
                 class="w-full min-w-0 px-4 py-3 rounded-xl bg-brand-bg text-brand-dark text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-brand-blue">
             </div>
           </div>
         </div>
 
-        <!-- Tombol Lanjut ke Halaman Pemilihan Bingkai Terpisah -->
-        <button onclick="proceedToFrameSelection()" class="w-full py-4 px-6 rounded-2xl bg-brand-blue text-white font-extrabold text-sm sm:text-base shadow-glow-blue hover:brightness-110 active:scale-[0.99] transition flex items-center justify-center gap-3 leading-snug">
+        <button type="button" onclick="proceedToFrameSelection()" class="w-full py-4 px-6 rounded-2xl bg-brand-blue text-white font-extrabold text-sm sm:text-base shadow-glow-blue hover:brightness-110 active:scale-[0.99] transition flex items-center justify-center gap-3 leading-snug">
           <span>Lanjut Pilih Bingkai Foto</span>
           <i data-lucide="arrow-right" class="w-5 h-5 shrink-0 text-brand-lime"></i>
         </button>
       </div>
     </section>
 
-    <!-- =====================================================================
-         VIEW 2B: HALAMAN TERPISAH PEMILIHAN BINGKAI (SCROLL SMOOTH KE SAMPING)
-         ===================================================================== -->
+    <!-- VIEW 2B: PEMILIHAN BINGKAI -->
     <section id="view-guest-frame-select" class="view-section hidden flex-1 flex flex-col py-2">
       <div class="max-w-2xl mx-auto w-full space-y-5">
-        <!-- Header Halaman Bingkai -->
         <div class="flex items-center justify-between gap-3">
           <div class="flex items-center gap-3 min-w-0">
-            <button onclick="navigateTo('view-guest-setup')" class="w-10 h-10 shrink-0 rounded-full bg-white text-brand-dark shadow-soft flex items-center justify-center">
+            <button type="button" onclick="navigateTo('view-guest-setup')" class="w-10 h-10 shrink-0 rounded-full bg-white text-brand-dark shadow-soft flex items-center justify-center">
               <i data-lucide="arrow-left" class="w-5 h-5"></i>
             </button>
             <div class="min-w-0">
@@ -375,7 +355,6 @@
             </div>
           </div>
 
-          <!-- Tombol Panah Geser Smooth (Desktop & Mobile) -->
           <div class="flex items-center gap-1.5 shrink-0">
             <button type="button" onclick="scrollFrameCarousel(-1)" class="w-9 h-9 rounded-full bg-white text-brand-dark shadow-soft flex items-center justify-center hover:bg-gray-50 active:scale-95 transition" title="Geser Kiri">
               <i data-lucide="chevron-left" class="w-4 h-4"></i>
@@ -386,79 +365,59 @@
           </div>
         </div>
 
-        <!-- Card Carousel Bingkai Minimalis ala Referensi -->
         <div class="rounded-[28px] bg-white/95 backdrop-blur-sm text-brand-dark p-5 sm:p-7 shadow-soft space-y-3">
-          <!-- Track Scroll Smooth Ke Samping -->
-          <div id="frames-selection-grid" class="frame-carousel-track" onscroll="handleFrameTrackScroll()">
-            <!-- Diisi dinamis oleh JS -->
-          </div>
-
-          <!-- Indikator Titik Halaman Bingkai -->
+          <div id="frames-selection-grid" class="frame-carousel-track" onscroll="handleFrameTrackScroll()"></div>
           <div id="frame-carousel-dots" class="frame-dots-row"></div>
         </div>
 
-        <!-- Tombol Utama PILIH BINGKAI & Lanjut ke Kamera -->
-        <button onclick="confirmSelectedFrameAndStartCamera()" class="w-full py-4 px-6 rounded-full bg-brand-blue text-white font-extrabold text-sm sm:text-base tracking-[0.14em] uppercase shadow-glow-blue hover:brightness-110 active:scale-[0.99] transition flex items-center justify-center gap-3 leading-snug">
+        <button type="button" onclick="confirmSelectedFrameAndStartCamera()" class="w-full py-4 px-6 rounded-full bg-brand-blue text-white font-extrabold text-sm sm:text-base tracking-[0.14em] uppercase shadow-glow-blue hover:brightness-110 active:scale-[0.99] transition flex items-center justify-center gap-3 leading-snug">
           <span>PILIH BINGKAI</span>
           <i data-lucide="camera" class="w-5 h-5 shrink-0 text-brand-lime"></i>
         </button>
       </div>
     </section>
 
-    <!-- =====================================================================
-         VIEW 3: SESI KAMERA (DARK UI, THUMBNAIL SLOT, SHUTTER)
-         ===================================================================== -->
+    <!-- VIEW 3: SESI KAMERA -->
     <section id="view-camera-booth" class="view-section hidden fixed inset-0 z-40 bg-brand-dark text-white flex flex-col justify-between p-4 sm:p-6">
-      <!-- Top Camera Bar -->
       <div class="max-w-md mx-auto w-full flex items-center justify-between">
-        <button onclick="stopCameraAndBack()" class="w-10 h-10 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center transition">
+        <button type="button" onclick="stopCameraAndBack()" class="w-10 h-10 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center transition">
           <i data-lucide="x" class="w-5 h-5"></i>
         </button>
-        
+
         <div class="text-center">
           <span id="camera-frame-badge" class="px-3 py-1 rounded-full bg-white/10 text-xs font-bold text-brand-lime">
             Photo Strip • 3 Foto
           </span>
         </div>
 
-        <!-- Toggle Flash / Filter Selector -->
-        <button onclick="toggleFilterDrawer()" class="w-10 h-10 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center transition" title="Filter Warna">
+        <button type="button" onclick="toggleFilterDrawer()" class="w-10 h-10 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center transition" title="Filter Warna">
           <i data-lucide="sparkles" class="w-5 h-5 text-brand-lime"></i>
         </button>
       </div>
 
-      <!-- Filter Pills -->
       <div id="camera-filter-bar" class="max-w-md mx-auto w-full flex items-center justify-center gap-2 my-1">
-        <button onclick="setActiveCameraFilter('normal')" data-filter="normal" class="filter-pill px-3 py-1 rounded-full text-xs font-bold bg-brand-lime text-brand-dark">Normal</button>
-        <button onclick="setActiveCameraFilter('bw')" data-filter="bw" class="filter-pill px-3 py-1 rounded-full text-xs font-bold bg-white/10 text-white">B/W</button>
-        <button onclick="setActiveCameraFilter('classic')" data-filter="classic" class="filter-pill px-3 py-1 rounded-full text-xs font-bold bg-white/10 text-white">Klasik</button>
-        <button onclick="setActiveCameraFilter('cinematic')" data-filter="cinematic" class="filter-pill px-3 py-1 rounded-full text-xs font-bold bg-white/10 text-white">Cinematic</button>
+        <button type="button" onclick="setActiveCameraFilter('normal')" data-filter="normal" class="filter-pill px-3 py-1 rounded-full text-xs font-bold bg-brand-lime text-brand-dark">Normal</button>
+        <button type="button" onclick="setActiveCameraFilter('bw')" data-filter="bw" class="filter-pill px-3 py-1 rounded-full text-xs font-bold bg-white/10 text-white">B/W</button>
+        <button type="button" onclick="setActiveCameraFilter('classic')" data-filter="classic" class="filter-pill px-3 py-1 rounded-full text-xs font-bold bg-white/10 text-white">Klasik</button>
+        <button type="button" onclick="setActiveCameraFilter('cinematic')" data-filter="cinematic" class="filter-pill px-3 py-1 rounded-full text-xs font-bold bg-white/10 text-white">Cinematic</button>
       </div>
 
-      <!-- Main Camera Viewfinder -->
       <div class="max-w-md mx-auto w-full flex-1 flex flex-col items-center justify-center my-2">
         <div id="camera-viewfinder-box" class="relative w-full h-[54vh] min-h-[290px] max-h-[480px] rounded-[28px] overflow-hidden bg-black border-2 border-white/15 shadow-2xl transition-all flex items-center justify-center p-3">
-          <!-- Video Stream Kamera (Live Mode penuh di latar belakang) -->
           <video id="camera-video" autoplay playsinline muted allow="camera; microphone" class="absolute inset-0 w-full h-full object-cover transform -scale-x-100 filter-normal z-0"></video>
 
-          <!-- Overlay Posisi Bingkai Live yang Dipilih -->
-          <div id="live-frame-position-overlay" class="relative z-10 w-full h-full flex items-center justify-center pointer-events-none">
-            <!-- Diisi dinamis sesuai bingkai yang dipilih -->
-          </div>
+          <div id="live-frame-position-overlay" class="relative z-10 w-full h-full flex items-center justify-center pointer-events-none"></div>
 
-          <!-- Ikon Petir / Flash di pojok kiri atas -->
-          <button onclick="triggerScreenFlashPreview()" class="absolute top-4 left-4 z-20 w-9 h-9 rounded-full bg-black/50 backdrop-blur-md flex items-center justify-center text-white hover:text-brand-lime transition">
+          <button type="button" onclick="triggerScreenFlashPreview()" class="absolute top-4 left-4 z-20 w-9 h-9 rounded-full bg-black/50 backdrop-blur-md flex items-center justify-center text-white hover:text-brand-lime transition">
             <i data-lucide="zap" class="w-4 h-4"></i>
           </button>
 
-          <!-- Indikator Countdown Besar -->
           <div id="countdown-overlay" class="hidden absolute inset-0 z-30 bg-black/40 backdrop-blur-[2px] flex items-center justify-center">
             <span id="countdown-number" class="text-8xl font-extrabold text-brand-lime drop-shadow-lg animate-bounce">3</span>
           </div>
 
-          <!-- FALLBACK NATIVE CAMERA UI (Muncul otomatis jika iframe Apps Script memblokir Live Camera) -->
           <div id="native-camera-fallback" class="hidden absolute inset-0 z-20 bg-zinc-900/85 backdrop-blur-[2px] flex flex-col items-center justify-end p-4 text-center space-y-2.5">
-            <comment-tag id="1" text="Tambahkan informasi singkat mengenai cara membuka blokir popup izin kamera di browser (klik ikon izin/gembok di address bar lalu ubah Kamera menjadi Izinkan) dan sarankan buka link /exec di tab baru jika diblokir iframe agar tamu tidak bingung saat melihat popup izin diblokir." type="suggestion"><div class="rounded-2xl bg-black/75 border border-white/15 px-4 py-3 w-full max-w-xs space-y-2.5">
+            <div class="rounded-2xl bg-black/75 border border-white/15 px-4 py-3 w-full max-w-xs space-y-2.5">
               <div class="space-y-0.5">
                 <h3 class="font-extrabold text-xs text-brand-lime uppercase tracking-wide">Izin Kamera / Mode Kamera HP</h3>
                 <p id="camera-permission-help" class="text-[11px] text-white/85 leading-snug">
@@ -475,45 +434,33 @@
                   <span>Kamera HP</span>
                 </button>
               </div>
-            </div></comment-tag id="1" text="Tambahkan informasi singkat mengenai cara membuka blokir popup izin kamera di browser (klik ikon izin/gembok di address bar lalu ubah Kamera menjadi Izinkan) dan sarankan buka link /exec di tab baru jika diblokir iframe agar tamu tidak bingung saat melihat popup izin diblokir." type="suggestion">
+            </div>
           </div>
 
-          <!-- Hidden Input File untuk Native Camera Capture -->
           <input type="file" id="native-camera-input" accept="image/*" capture="user" class="hidden" onchange="handleNativeCameraCapture(event)">
         </div>
 
-        <!-- Thumbnail Slots (Kotak 1, 2, 3 di bawah viewfinder) -->
-        <div id="capture-slots-container" class="flex items-center justify-center gap-3 mt-5">
-          <!-- Diisi dinamis -->
-        </div>
+        <div id="capture-slots-container" class="flex items-center justify-center gap-3 mt-5"></div>
       </div>
 
-      <!-- Bottom Camera Controls -->
       <div class="max-w-md mx-auto w-full pb-3 pt-1 flex items-center justify-around">
-        <!-- Tombol Ganti Kamera Depan/Belakang -->
-        <button onclick="switchCameraFacing()" class="w-13 h-13 p-3.5 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center transition" title="Putar Kamera">
+        <button type="button" onclick="switchCameraFacing()" class="p-3.5 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center transition" title="Putar Kamera">
           <i data-lucide="refresh-cw" class="w-6 h-6 text-white"></i>
         </button>
 
-        <!-- Tombol Shutter Utama -->
-        <button id="btn-shutter" onclick="startPhotoCountdown()" class="w-20 h-20 rounded-full border-4 border-white p-1.5 flex items-center justify-center active:scale-90 transition shadow-lg">
+        <button type="button" id="btn-shutter" onclick="startPhotoCountdown()" class="w-20 h-20 rounded-full border-4 border-white p-1.5 flex items-center justify-center active:scale-90 transition shadow-lg">
           <div class="w-full h-full rounded-full bg-white"></div>
         </button>
 
-        <!-- Tombol Ulangi Foto Terakhir -->
-        <button onclick="retakeLastPhoto()" id="btn-retake" class="w-13 h-13 p-3.5 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center transition opacity-40 pointer-events-none" title="Ulangi Foto">
+        <button type="button" onclick="retakeLastPhoto()" id="btn-retake" class="p-3.5 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center transition opacity-40 pointer-events-none" title="Ulangi Foto">
           <i data-lucide="rotate-ccw" class="w-6 h-6 text-white"></i>
         </button>
       </div>
     </section>
 
-    <!-- =====================================================================
-         VIEW 4: ANIMASI CETAK FOTO & HASIL AKHIR (AUTO PRINT ANIMATION)
-         ===================================================================== -->
+    <!-- VIEW 4: HASIL CETAK -->
     <section id="view-print-result" class="view-section hidden flex-1 flex flex-col items-center justify-center py-4">
       <div class="max-w-md w-full mx-auto text-center space-y-5">
-        
-        <!-- Status Mencetak -->
         <div id="printing-status-header" class="space-y-1">
           <span class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-brand-lime text-brand-dark text-xs font-extrabold">
             <i data-lucide="printer" class="w-3.5 h-3.5 animate-bounce"></i>
@@ -522,14 +469,11 @@
           <h2 class="text-xl font-extrabold">Momen Anda Telah Jadi!</h2>
         </div>
 
-        <!-- Mesin Cetak Virtual (Slot Printer + Kertas Foto Keluar) -->
         <div class="relative mx-auto w-full max-w-[320px] pt-4">
-          <!-- Lubang Slot Printer -->
           <div class="w-full h-5 bg-brand-dark rounded-full shadow-inner relative z-20 border-b-2 border-gray-700 flex items-center justify-center">
             <div class="w-[92%] h-1.5 bg-black rounded-full"></div>
           </div>
 
-          <!-- Area Masking Kertas Keluar -->
           <div class="overflow-hidden pt-1 pb-4 px-3 -mt-2 relative z-10">
             <div id="printed-photo-wrapper" class="bg-white p-2 rounded-b-xl shadow-2xl border border-gray-200 animate-print-out">
               <img id="final-rendered-image" src="" alt="Hasil Photobooth" class="w-full h-auto rounded-lg block">
@@ -537,32 +481,28 @@
           </div>
         </div>
 
-        <!-- Tombol Aksi Setelah Cetak Selesai -->
         <div id="post-print-actions" class="grid grid-cols-2 gap-3 pt-2">
           <a id="btn-download-photo" href="#" download="SnapVibe_Photobooth.png" class="py-3.5 px-4 rounded-2xl bg-brand-blue text-white font-bold text-sm shadow-glow-blue flex items-center justify-center gap-2 hover:brightness-110 transition">
             <i data-lucide="download" class="w-4 h-4"></i>
             <span>Unduh Foto</span>
           </a>
-          <button onclick="openGallery()" class="py-3.5 px-4 rounded-2xl bg-white text-brand-dark font-bold text-sm shadow-soft border border-black/5 flex items-center justify-center gap-2 hover:bg-gray-50 transition">
+          <button type="button" onclick="openGallery()" class="py-3.5 px-4 rounded-2xl bg-white text-brand-dark font-bold text-sm shadow-soft border border-black/5 flex items-center justify-center gap-2 hover:bg-gray-50 transition">
             <i data-lucide="images" class="w-4 h-4 text-brand-blue"></i>
             <span>Lihat Galeri</span>
           </button>
-          <button onclick="navigateTo('view-guest-setup')" class="col-span-2 py-3 px-4 rounded-2xl bg-brand-lime text-brand-dark font-extrabold text-sm shadow-glow-lime flex items-center justify-center gap-2 hover:brightness-105 transition">
+          <button type="button" onclick="navigateTo('view-guest-setup')" class="col-span-2 py-3 px-4 rounded-2xl bg-brand-lime text-brand-dark font-extrabold text-sm shadow-glow-lime flex items-center justify-center gap-2 hover:brightness-105 transition">
             <i data-lucide="camera" class="w-4 h-4"></i>
             <span>Foto Lagi</span>
           </button>
         </div>
-
       </div>
     </section>
 
-    <!-- =====================================================================
-         VIEW 5: GALERI RIWAYAT FOTO (TERSINKRON DENGAN GOOGLE DRIVE)
-         ===================================================================== -->
+    <!-- VIEW 5: GALERI -->
     <section id="view-gallery" class="view-section hidden flex-1 flex flex-col py-2 space-y-5">
       <div class="flex flex-wrap items-center justify-between gap-3">
         <div class="flex items-center gap-3">
-          <button onclick="backFromGallery()" class="w-10 h-10 rounded-full bg-white text-brand-dark shadow-soft flex items-center justify-center">
+          <button type="button" onclick="backFromGallery()" class="w-10 h-10 rounded-full bg-white text-brand-dark shadow-soft flex items-center justify-center">
             <i data-lucide="arrow-left" class="w-5 h-5"></i>
           </button>
           <div>
@@ -571,23 +511,17 @@
           </div>
         </div>
 
-        <button onclick="refreshAppData(true)" class="px-4 py-2 rounded-full bg-white text-brand-dark text-xs font-bold shadow-soft flex items-center gap-1.5 hover:bg-gray-50">
+        <button type="button" onclick="refreshAppData(true)" class="px-4 py-2 rounded-full bg-white text-brand-dark text-xs font-bold shadow-soft flex items-center gap-1.5 hover:bg-gray-50">
           <i data-lucide="refresh-cw" class="w-3.5 h-3.5 text-brand-blue"></i>
           <span>Segarkan</span>
         </button>
       </div>
 
-      <!-- Grid Foto Galeri -->
-      <div id="gallery-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4 pb-8">
-        <!-- Item galeri di-render via JS -->
-      </div>
+      <div id="gallery-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4 pb-8"></div>
     </section>
 
-    <!-- =====================================================================
-         VIEW 6: DASHBOARD ADMINISTRATOR (CUSTOM TEMA, FILTER & UPLOAD FRAME)
-         ===================================================================== -->
+    <!-- VIEW 6: DASHBOARD ADMINISTRATOR -->
     <section id="view-admin-dashboard" class="view-section hidden flex-1 flex flex-col py-2 space-y-6 pb-10">
-      <!-- Admin Top Banner -->
       <div class="rounded-[26px] bg-brand-dark text-white p-6 shadow-soft flex flex-wrap items-center justify-between gap-4">
         <div>
           <span class="px-2.5 py-1 rounded-full bg-brand-lime text-brand-dark text-[11px] font-extrabold uppercase">Administrator Control</span>
@@ -595,11 +529,11 @@
           <p class="text-xs text-white/70">Perubahan akan langsung diterapkan pada tampilan tamu.</p>
         </div>
         <div class="flex items-center gap-2">
-          <button onclick="openGallery()" class="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-bold flex items-center gap-1.5">
+          <button type="button" onclick="openGallery()" class="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-bold flex items-center gap-1.5">
             <i data-lucide="images" class="w-4 h-4 text-brand-lime"></i>
             <span>Galeri (<span id="admin-gallery-count">0</span>)</span>
           </button>
-          <button onclick="navigateTo('view-role-select')" class="px-4 py-2.5 rounded-xl bg-brand-lime text-brand-dark hover:brightness-105 text-xs font-extrabold flex items-center gap-1.5 transition" title="Kembali ke Halaman Awal">
+          <button type="button" onclick="navigateTo('view-role-select')" class="px-4 py-2.5 rounded-xl bg-brand-lime text-brand-dark hover:brightness-105 text-xs font-extrabold flex items-center gap-1.5 transition" title="Kembali ke Halaman Awal">
             <i data-lucide="home" class="w-4 h-4"></i>
             <span>Home</span>
           </button>
@@ -607,7 +541,6 @@
       </div>
 
       <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <!-- KOLOM KIRI: PENGATURAN TEMA, TEKS & FILTER WARNA -->
         <div class="rounded-[24px] bg-white text-brand-dark p-6 shadow-soft space-y-5">
           <div class="flex items-center gap-2 text-brand-blue font-extrabold text-base border-b border-gray-100 pb-3">
             <i data-lucide="palette" class="w-5 h-5"></i>
@@ -628,7 +561,6 @@
               <input type="text" id="admin-watermark" class="w-full px-4 py-2.5 rounded-xl bg-brand-bg text-sm font-semibold">
             </div>
 
-            <!-- Pilihan Tema Background -->
             <div>
               <label class="block text-xs font-bold text-brand-muted mb-1.5">Tema Tampilan Aplikasi</label>
               <div class="grid grid-cols-3 gap-2">
@@ -656,17 +588,15 @@
               </div>
             </div>
 
-            <!-- Upload Background Tema Kustom (Responsif Mobile 9:16 / Portrait / Bebas) -->
             <div class="p-3.5 rounded-2xl bg-brand-bg space-y-2.5 border border-black/5">
               <div class="flex items-center justify-between">
                 <label class="block text-xs font-extrabold text-brand-dark">Upload Background Tema (Mobile Fit)</label>
                 <span class="text-[10px] font-bold text-brand-blue">Rekomendasi 1080×1920 px (9:16)</span>
               </div>
               <p class="text-[11px] text-brand-muted leading-snug">
-                Rekomendasi ukuran: <strong>1080 × 1920 px (rasio 9:16 portrait)</strong> atau minimal 720 × 1280 px agar tajam di layar HP tanpa pecah. Hindari meletakkan teks penting di tepi paling atas/bawah karena otomatis disesuaikan (cover fit) ke tiap ukuran layar.
+                Rekomendasi ukuran: <strong>1080 × 1920 px (rasio 9:16 portrait)</strong> atau minimal 720 × 1280 px agar tajam di layar HP.
               </p>
 
-              <!-- Preview Background Aktif -->
               <div id="admin-bg-preview-box" class="hidden flex items-center justify-between gap-2 p-2 rounded-xl bg-white border border-gray-200">
                 <div class="flex items-center gap-2 overflow-hidden">
                   <img id="admin-bg-preview-img" src="" class="w-10 h-14 rounded-lg object-cover border border-gray-200 shrink-0">
@@ -684,7 +614,6 @@
               </button>
             </div>
 
-            <!-- Default Filter Warna -->
             <div>
               <label class="block text-xs font-bold text-brand-muted mb-1">Filter Warna Default Kamera</label>
               <select id="admin-default-filter" class="w-full px-4 py-2.5 rounded-xl bg-brand-bg text-sm font-semibold">
@@ -695,19 +624,17 @@
               </select>
             </div>
 
-            <!-- Izin Tamu Mengubah Filter -->
             <label class="flex items-center gap-2.5 pt-1 cursor-pointer">
               <input type="checkbox" id="admin-allow-guest-filter" class="w-4 h-4 accent-brand-blue rounded">
               <span class="text-xs font-semibold">Izinkan tamu mengganti filter warna saat sesi foto</span>
             </label>
           </div>
 
-          <button onclick="saveAdminSettingsAction()" id="btn-save-settings" class="w-full py-3.5 rounded-xl bg-brand-blue text-white font-bold text-sm shadow-glow-blue hover:brightness-110 transition">
+          <button type="button" onclick="saveAdminSettingsAction()" id="btn-save-settings" class="w-full py-3.5 rounded-xl bg-brand-blue text-white font-bold text-sm shadow-glow-blue hover:brightness-110 transition">
             Simpan Pengaturan Tampilan
           </button>
         </div>
 
-        <!-- KOLOM KANAN: UPLOAD BINGKAI KUSTOM (POLAROID 1, 4R 2, STRIP 3) -->
         <div class="rounded-[24px] bg-white text-brand-dark p-6 shadow-soft space-y-5">
           <div class="flex items-center gap-2 text-brand-blue font-extrabold text-base border-b border-gray-100 pb-3">
             <i data-lucide="frame" class="w-5 h-5"></i>
@@ -732,23 +659,20 @@
             <div>
               <label class="block text-xs font-bold text-brand-muted mb-1">File Overlay PNG (Area foto transparan)</label>
               <p class="text-[11px] text-brand-muted leading-snug mb-2">
-                Rekomendasi ukuran canvas PNG transparan: <strong>Polaroid: 820 × 1020 px</strong> (foto di x:70, y:70, 680×680) • <strong>4R: 820 × 1280 px</strong> (foto 1 di y:65, foto 2 di y:605, masing-masing 680×510) • <strong>Photo Strip (3 foto): 640 × 1520 px</strong> (foto di y:60, y:480, y:900, masing-masing 520×390).
+                Rekomendasi ukuran PNG transparan: <strong>Polaroid: 820 × 1020 px</strong> • <strong>4R: 820 × 1280 px</strong> • <strong>Photo Strip (3 foto): 640 × 1520 px</strong>.
               </p>
               <input type="file" id="custom-frame-file" accept="image/png" class="w-full text-xs file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-brand-lime file:text-brand-dark hover:file:brightness-95">
             </div>
 
-            <button onclick="uploadCustomFrameAction()" id="btn-upload-frame" class="w-full py-3 rounded-xl bg-brand-dark text-white font-bold text-sm hover:bg-black transition flex items-center justify-center gap-2">
+            <button type="button" onclick="uploadCustomFrameAction()" id="btn-upload-frame" class="w-full py-3 rounded-xl bg-brand-dark text-white font-bold text-sm hover:bg-black transition flex items-center justify-center gap-2">
               <i data-lucide="upload-cloud" class="w-4 h-4 text-brand-lime"></i>
               <span>Unggah & Aktifkan Bingkai</span>
             </button>
           </div>
 
-          <!-- Daftar Bingkai Kustom yang Sudah Diunggah -->
           <div class="pt-2 border-t border-gray-100">
             <h4 class="text-xs font-extrabold text-brand-muted uppercase mb-2.5">Bingkai Kustom Aktif</h4>
-            <div id="admin-custom-frames-list" class="space-y-2 max-h-44 overflow-y-auto pr-1">
-              <!-- Diisi via JS -->
-            </div>
+            <div id="admin-custom-frames-list" class="space-y-2 max-h-44 overflow-y-auto pr-1"></div>
           </div>
         </div>
       </div>
@@ -762,9 +686,9 @@
       <div class="flex items-center justify-between">
         <div>
           <h4 id="modal-guest-name" class="font-extrabold text-sm">Nama Tamu</h4>
-          <p id="modal-guest-meta" class="text-xs text-brand-muted">@sosmed • Waktu</p>
+          <p id="modal-guest-meta" class="text-xs text-brand-muted">Waktu</p>
         </div>
-        <button onclick="closePhotoModal()" class="w-8 h-8 rounded-full bg-gray-100 flex items-center justify-center">
+        <button type="button" onclick="closePhotoModal()" class="w-8 h-8 rounded-full bg-gray-100 flex items-center justify-center">
           <i data-lucide="x" class="w-4 h-4"></i>
         </button>
       </div>
@@ -778,16 +702,12 @@
     </div>
   </div>
 
-  <!-- HIDDEN CANVAS UNTUK MERENDER KOMPOSISI AKHIR BINGKAI + FOTO + TEKS -->
+  <!-- HIDDEN CANVAS -->
   <canvas id="render-canvas" class="hidden"></canvas>
 
-  <!-- =====================================================================
-       JAVASCRIPT APPLICATION LOGIC
-       ===================================================================== -->
   <script>
-    // State Global Aplikasi
     const STATE = {
-      role: 'guest', // 'guest' | 'admin'
+      role: 'guest',
       settings: {
         eventTitle: 'GALA NIGHT & CREATIVE FEST 2026',
         eventSubtitle: 'Abadikan momen terbaikmu bersama kami!',
@@ -802,11 +722,11 @@
         greeting: '',
         selectedFrame: null,
         selectedFilter: 'normal',
-        capturedPhotos: [] // Array of base64 data URLs
+        capturedPhotos: []
       },
       camera: {
         stream: null,
-        facingMode: 'user', // 'user' | 'environment'
+        facingMode: 'user',
         isCountingDown: false,
         useNativeFallback: false
       },
@@ -819,9 +739,9 @@
       gallery: []
     };
 
-    // Cek apakah berjalan di lingkungan Google Apps Script
     const isGAS = typeof google !== 'undefined' && google.script && google.script.run;
-    const GAS_WEBAPP_URL = ''; // Isi dengan URL Web App Apps Script Anda (diakhiri /exec) saat di-hosting di GitHub Pages
+    // Isi dengan URL Web App Apps Script Anda (diakhiri /exec) saat di-hosting di GitHub Pages
+    const GAS_WEBAPP_URL = '';
     const CACHE_STORAGE_KEY = 'snapvibe_io_cache_v1';
 
     async function callBackend(action, payload = {}) {
@@ -849,7 +769,6 @@
       return json.data;
     }
 
-    // Baca cache lokal agar teks & tema terakhir langsung muncul instan saat buka aplikasi
     function loadCachedAppData() {
       try {
         const raw = localStorage.getItem(CACHE_STORAGE_KEY);
@@ -863,7 +782,6 @@
       }
     }
 
-    // Simpan cache lokal setiap kali data diperbarui
     function saveCachedAppData() {
       try {
         localStorage.setItem(CACHE_STORAGE_KEY, JSON.stringify({
@@ -876,17 +794,14 @@
       }
     }
 
-    // Inisialisasi Awal saat Halaman Dimuat
     document.addEventListener('DOMContentLoaded', () => {
       lucide.createIcons();
       loadCachedAppData();
       STATE.guest.selectedFrame = STATE.defaultFrames[0];
-      // Render UI instan dari cache / default lalu sinkronkan data terbaru di latar belakang
       applySettingsToUI();
       refreshAppData(false);
     });
 
-    // Helper Notifikasi Toast
     function showToast(message, type = 'info') {
       const container = document.getElementById('toast-container');
       const toast = document.createElement('div');
@@ -895,7 +810,7 @@
         success: 'bg-brand-blue text-white',
         warning: 'bg-brand-lime text-brand-dark font-bold'
       };
-      toast.className = `${colors[type] || colors.info} px-4 py-3 rounded-2xl shadow-xl text-xs font-semibold flex items-center justify-between gap-2 transition-all duration-300 transform translate-y-0`;
+      toast.className = `${colors[type] || colors.info} px-4 py-3 rounded-2xl shadow-xl text-xs font-semibold flex items-center justify-between gap-2 transition-all duration-300`;
       toast.innerHTML = `<span>${message}</span>`;
       container.appendChild(toast);
       setTimeout(() => {
@@ -905,7 +820,6 @@
       }, 3200);
     }
 
-    // Navigasi Antar Halaman (SPA)
     function navigateTo(viewId) {
       document.querySelectorAll('.view-section').forEach(el => el.classList.add('hidden'));
       const target = document.getElementById(viewId);
@@ -918,7 +832,6 @@
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
-    // Validasi identitas di halaman setup sebelum masuk ke halaman pilih bingkai
     function proceedToFrameSelection() {
       const nameInput = document.getElementById('guest-name-input');
       const nameVal = nameInput ? nameInput.value.trim() : '';
@@ -933,7 +846,6 @@
       navigateTo('view-guest-frame-select');
     }
 
-    // Ambil Data dari Backend Apps Script (atau Mock Local jika preview)
     async function refreshAppData(showNotif = false) {
       if (isGAS || (GAS_WEBAPP_URL && GAS_WEBAPP_URL.indexOf('http') === 0)) {
         try {
@@ -953,13 +865,11 @@
           showToast('Gagal memuat data: ' + err.message, 'warning');
         }
       } else {
-        // Fallback Mode Preview Lokal
         applySettingsToUI();
         if (showNotif) showToast('Mode Preview Lokal Aktif', 'info');
       }
     }
 
-    // Terapkan Pengaturan Admin ke Seluruh UI
     function applySettingsToUI() {
       const s = STATE.settings;
       const titleEl = document.getElementById('welcome-event-title');
@@ -967,7 +877,6 @@
       if (titleEl) titleEl.textContent = s.eventTitle || 'GALA NIGHT 2026';
       if (subEl) subEl.textContent = s.eventSubtitle || '';
 
-      // Terapkan Tema Background (Warna atau Gambar Upload Kustom Responsif Mobile)
       const bgLayer = document.getElementById('custom-bg-layer');
       document.body.classList.remove('theme-royal-blue', 'theme-dark-studio', 'theme-custom-image');
 
@@ -986,10 +895,8 @@
         if (s.themeMode === 'dark-studio') document.body.classList.add('theme-dark-studio');
       }
 
-      // Set Filter Default
       STATE.guest.selectedFilter = s.activeFilter || 'normal';
 
-      // Update Counter Galeri
       const countText = `${STATE.gallery.length} Foto`;
       const galleryCountPill = document.getElementById('gallery-count-pill');
       if (galleryCountPill) galleryCountPill.textContent = countText;
@@ -997,15 +904,11 @@
       const adminGalleryCount = document.getElementById('admin-gallery-count');
       if (adminGalleryCount) adminGalleryCount.textContent = STATE.gallery.length;
 
-      // Render Ulang Pilihan Frame & Galeri
       renderFrameSelectionGrid();
       renderGalleryGrid();
       populateAdminForm();
     }
 
-    // =========================================================================
-    // PEMILIHAN BINGKAI FOTO (DEFAULT + CUSTOM ADMIN OTOMATIS)
-    // =========================================================================
     function getAllAvailableFrames() {
       return [...STATE.customFrames, ...STATE.defaultFrames];
     }
@@ -1172,7 +1075,6 @@
       }
     }
 
-    // Geser daftar bingkai satu per satu ke kiri/kanan dengan halus
     function scrollFrameCarousel(direction) {
       const allFrames = getAllAvailableFrames();
       if (allFrames.length === 0) return;
@@ -1203,18 +1105,13 @@
       requestCameraAndStart();
     }
 
-    // =========================================================================
-    // MANAJEMEN KAMERA (WEBCAM + FALLBACK NATIVE CAMERA UNTUK IFRAME)
-    // =========================================================================
     async function checkCameraPermissionState() {
       try {
         if (navigator.permissions && navigator.permissions.query) {
           const status = await navigator.permissions.query({ name: 'camera' });
-          return status.state; // 'granted' | 'prompt' | 'denied'
+          return status.state;
         }
-      } catch (e) {
-        // Beberapa browser/iframe tidak mendukung permissions.query untuk 'camera'
-      }
+      } catch (e) {}
       return 'prompt';
     }
 
@@ -1225,7 +1122,6 @@
       STATE.guest.capturedPhotos = [];
       STATE.camera.useNativeFallback = false;
 
-      // Sinkronkan badge, overlay bingkai yang dipilih, dan slot foto sebelum berpindah view
       const badgeEl = document.getElementById('camera-frame-badge');
       if (badgeEl) badgeEl.textContent = `${frame.name} • ${frame.photoCount} Foto`;
       document.getElementById('native-camera-fallback').classList.add('hidden');
@@ -1245,7 +1141,6 @@
         return;
       }
 
-      // Cek dukungan getUserMedia
       const hasMediaDevices = !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
       if (!hasMediaDevices) {
         enableNativeCameraFallback(
@@ -1258,15 +1153,14 @@
       try {
         await startLiveCameraStream();
       } catch (err) {
-        console.warn('getUserMedia gagal/diblokir:', err);
         const isDenied = err && (err.name === 'NotAllowedError' || err.name === 'PermissionDeniedError');
         enableNativeCameraFallback(
           isDenied
             ? 'Akses kamera belum diizinkan. Tekan "Izinkan Kamera" atau gunakan Kamera HP.'
             : 'Pratinjau kamera langsung diblokir oleh frame/browser. Gunakan Kamera HP untuk memotret.',
           isDenied
-            ? 'Akses kamera ditolak atau diblokir oleh iframe/browser. Klik "Izinkan Kamera" atau buka tab baru / pakai Kamera HP.'
-            : 'Pratinjau kamera langsung diblokir oleh browser/iframe. Gunakan tombol Kamera HP untuk memotret.'
+            ? 'Akses kamera ditolak atau diblokir. Klik "Izinkan Kamera" atau buka link langsung di Chrome/Safari.'
+            : 'Pratinjau kamera langsung diblokir. Gunakan tombol Kamera HP untuk memotret.'
         );
       }
     }
@@ -1281,7 +1175,7 @@
         showToast('Kamera live berhasil diaktifkan!', 'success');
       } catch (err) {
         enableNativeCameraFallback(
-          'Izin kamera masih diblokir. Jika memakai Google Apps Script, buka link /exec di tab baru atau pakai Kamera HP.',
+          'Izin kamera masih diblokir. Buka link langsung di browser luar (Chrome/Safari) atau pakai Kamera HP.',
           'Kamera belum dapat dibuka di frame ini. Coba buka di tab baru (Chrome/Safari) atau gunakan Kamera HP.'
         );
       }
@@ -1312,7 +1206,6 @@
         if (firstErr && (firstErr.name === 'NotAllowedError' || firstErr.name === 'PermissionDeniedError')) {
           throw firstErr;
         }
-        // Fallback ke kamera default jika facingMode spesifik tidak tersedia di perangkat
         stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
       }
 
@@ -1335,9 +1228,8 @@
 
       try {
         await video.play();
-      } catch (playErr) {
-        // Beberapa browser tetap memutar video berkat atribut autoplay/playsinline
-      }
+      } catch (playErr) {}
+
       STATE.camera.useNativeFallback = false;
       document.getElementById('native-camera-fallback').classList.add('hidden');
       renderLiveFrameOverlay();
@@ -1425,7 +1317,6 @@
             }, 550);
           }
         } catch (err) {
-          console.warn('Gagal memproses foto kamera HP:', err);
           showToast('Gagal memproses foto, silakan coba lagi.', 'warning');
         }
       };
@@ -1484,7 +1375,6 @@
       flash.classList.add('flash-active');
     }
 
-    // Render posisi bingkai yang dipilih langsung di atas kamera live
     function renderLiveFrameOverlay() {
       const overlay = document.getElementById('live-frame-position-overlay');
       const frame = STATE.guest.selectedFrame;
@@ -1500,10 +1390,6 @@
         strip: '640 / 1520'
       };
       const aspectStyle = ratioMap[frame.type] || '820 / 1020';
-
-      const slotDirectionClass = frame.type === 'polaroid' && total === 1
-        ? 'flex-col'
-        : 'flex-col';
 
       let slotsHtml = '';
       for (let i = 0; i < total; i++) {
@@ -1542,7 +1428,7 @@
 
       overlay.innerHTML = `
         <div style="aspect-ratio: ${aspectStyle}; ${stageBorderStyle}" class="live-frame-stage h-full max-h-full w-auto max-w-full p-2">
-          <div class="live-frame-slots ${slotDirectionClass}">
+          <div class="live-frame-slots flex-col">
             ${slotsHtml}
           </div>
           ${footerHtml}
@@ -1551,7 +1437,6 @@
       `;
     }
 
-    // Render Kotak Thumbnail Foto di Bawah Viewfinder
     function renderCaptureSlots() {
       const total = STATE.guest.selectedFrame.photoCount;
       const captured = STATE.guest.capturedPhotos;
@@ -1577,7 +1462,6 @@
       }
       container.innerHTML = html;
 
-      // Aktifkan tombol retake jika sudah ada minimal 1 foto
       const retakeBtn = document.getElementById('btn-retake');
       if (captured.length > 0) {
         retakeBtn.classList.remove('opacity-40', 'pointer-events-none');
@@ -1594,7 +1478,6 @@
       showToast('Foto terakhir dihapus, silakan ambil ulang.', 'info');
     }
 
-    // Hitung Mundur & Jepret Foto (Atau Buka Kamera HP jika mode fallback aktif)
     function startPhotoCountdown() {
       if (STATE.camera.useNativeFallback) {
         triggerNativeCameraInput();
@@ -1607,7 +1490,7 @@
       STATE.camera.isCountingDown = true;
       const overlay = document.getElementById('countdown-overlay');
       const numEl = document.getElementById('countdown-number');
-      
+
       let count = 3;
       numEl.textContent = count;
       overlay.classList.remove('hidden');
@@ -1645,7 +1528,6 @@
       }
       const ctx = tempCanvas.getContext('2d');
 
-      // Terapkan Filter CSS ke Context Canvas
       const filterMap = {
         normal: 'none',
         bw: 'grayscale(100%) contrast(120%)',
@@ -1654,18 +1536,15 @@
       };
       ctx.filter = filterMap[STATE.guest.selectedFilter] || 'none';
 
-      // Mirror jika kamera depan lalu gambar secara proporsional (cover fit)
       if (STATE.camera.facingMode === 'user') {
         ctx.translate(tempCanvas.width, 0);
         ctx.scale(-1, 1);
       }
       drawCoverImage(ctx, video, 0, 0, tempCanvas.width, tempCanvas.height, vidW, vidH);
 
-      const dataUrl = tempCanvas.toDataURL('image/png');
-      STATE.guest.capturedPhotos.push(dataUrl);
+      STATE.guest.capturedPhotos.push(tempCanvas.toDataURL('image/png'));
       renderCaptureSlots();
 
-      // Cek apakah jumlah foto sesuai bingkai sudah lengkap!
       if (STATE.guest.capturedPhotos.length >= STATE.guest.selectedFrame.photoCount) {
         setTimeout(() => {
           finalizeAndPrintPhoto();
@@ -1673,17 +1552,14 @@
       }
     }
 
-    // Hitung rasio aspek (lebar / tinggi) slot foto sesuai bingkai yang dipilih
     function getSlotAspectRatio(frame) {
       if (!frame) return 1;
       if (frame.type === 'polaroid' || frame.photoCount === 1) {
-        return 1; // 1:1 persegi presisi (Polaroid klasik)
-      } else {
-        return 4 / 3; // 4:3 rasio natural kamera HP untuk 4R (2 foto) & Photo Strip (3 foto)
+        return 1;
       }
+      return 4 / 3;
     }
 
-    // Gambar media ke target rectangle dengan rasio proporsional (object-fit: cover tanpa distorsi)
     function drawCoverImage(ctx, source, dx, dy, dw, dh, srcWOverride = null, srcHOverride = null) {
       const srcW = srcWOverride || source.videoWidth || source.naturalWidth || source.width;
       const srcH = srcHOverride || source.videoHeight || source.naturalHeight || source.height;
@@ -1694,12 +1570,10 @@
 
       let sx = 0, sy = 0, sWidth = srcW, sHeight = srcH;
       if (srcAspect > dstAspect) {
-        // Sumber lebih lebar dari slot -> potong kiri/kanan secara merata
         sHeight = srcH;
         sWidth = srcH * dstAspect;
         sx = (srcW - sWidth) / 2;
       } else {
-        // Sumber lebih tinggi dari slot -> potong atas/bawah secara merata
         sWidth = srcW;
         sHeight = srcW / dstAspect;
         sy = (srcH - sHeight) / 2;
@@ -1708,11 +1582,7 @@
       ctx.drawImage(source, sx, sy, sWidth, sHeight, dx, dy, dw, dh);
     }
 
-    // =========================================================================
-    // PENGGABUNGAN BINGKAI, ANIMASI PRINT & UPLOAD KE GOOGLE DRIVE
-    // =========================================================================
     async function finalizeAndPrintPhoto() {
-      // Matikan kamera
       if (STATE.camera.stream) {
         STATE.camera.stream.getTracks().forEach(track => track.stop());
         STATE.camera.stream = null;
@@ -1723,20 +1593,17 @@
       const frame = STATE.guest.selectedFrame;
       const photos = STATE.guest.capturedPhotos;
 
-      // Tentukan dimensi kanvas & slot yang presisi sesuai rasio kamera (tanpa stretch)
       let width = 820;
       let height = 1020;
       let slots = [];
       let footerY = 0;
 
       if (frame.type === 'polaroid' || frame.photoCount === 1) {
-        // Polaroid Klasik (Slot 1:1 persegi)
         width = 820;
         height = 1020;
         slots = [{ x: 70, y: 70, w: 680, h: 680 }];
         footerY = height - 145;
       } else if (frame.type === '4r' || frame.photoCount === 2) {
-        // 4R 2 Foto (Slot 4:3 -> 680 x 510)
         width = 820;
         height = 1280;
         slots = [
@@ -1745,7 +1612,6 @@
         ];
         footerY = height - 92;
       } else {
-        // Photo Strip 3 Foto (Slot 4:3 -> 520 x 390)
         width = 640;
         height = 1520;
         slots = [
@@ -1759,11 +1625,9 @@
       canvas.width = width;
       canvas.height = height;
 
-      // 1. Background Dasar Bingkai
       ctx.fillStyle = '#FFFFFF';
       ctx.fillRect(0, 0, width, height);
 
-      // Aksen dekoratif bawaan jika bukan custom PNG frame
       if (!frame.imageUrl) {
         ctx.fillStyle = '#F4F4F0';
         ctx.fillRect(16, 16, width - 32, height - 32);
@@ -1772,7 +1636,6 @@
         ctx.strokeRect(24, 24, width - 48, height - 48);
       }
 
-      // 2. Gambar Semua Foto Tamu ke Slot Masing-Masing secara proporsional (tanpa stretch)
       for (let i = 0; i < slots.length; i++) {
         if (!photos[i]) continue;
         const img = await loadImage(photos[i]);
@@ -1786,7 +1649,6 @@
         ctx.restore();
       }
 
-      // 3. Jika Admin mengunggah Custom Frame PNG Transparan, timpa di atas foto
       if (frame.imageUrl) {
         try {
           const overlayImg = await loadImage(frame.imageUrl, true);
@@ -1796,7 +1658,6 @@
         }
       }
 
-      // 4. Tulis Nama Tamu, Ucapan Miring (Italic & Lebih Kecil) & Watermark Event di Area Bawah
       ctx.fillStyle = '#18191C';
       ctx.textAlign = 'center';
       ctx.font = '800 30px "Plus Jakarta Sans", sans-serif';
@@ -1816,13 +1677,11 @@
 
       const finalDataUrl = canvas.toDataURL('image/png');
 
-      // Tampilkan Halaman Animasi Print
       const imgEl = document.getElementById('final-rendered-image');
       imgEl.src = finalDataUrl;
       document.getElementById('btn-download-photo').href = finalDataUrl;
       document.getElementById('btn-download-photo').download = `SnapVibe_${STATE.guest.name.replace(/\s+/g, '_')}.png`;
 
-      // Reset ulang animasi cetak agar berjalan mulus dari atas ke bawah
       const wrapper = document.getElementById('printed-photo-wrapper');
       const printDurationMap = {
         polaroid: '1.25s',
@@ -1839,7 +1698,6 @@
       document.getElementById('print-status-text').textContent = 'Mencetak & Menyimpan ke Google Drive...';
       navigateTo('view-print-result');
 
-      // Kirim ke Backend Google Apps Script (Google Drive + Sheets)
       const payload = {
         guestName: STATE.guest.name,
         greetingMessage: STATE.guest.greeting,
@@ -1863,7 +1721,6 @@
           showToast('Gagal mengunggah ke Drive: ' + err.message, 'warning');
         }
       } else {
-        // Simulasi simpan di mode lokal
         setTimeout(() => {
           document.getElementById('print-status-text').textContent = 'Cetak Selesai! (Mode Preview)';
           STATE.gallery.unshift({
@@ -1890,9 +1747,6 @@
       });
     }
 
-    // =========================================================================
-    // GALERI RIWAYAT FOTO
-    // =========================================================================
     function openGallery() {
       renderGalleryGrid();
       navigateTo('view-gallery');
@@ -1903,7 +1757,6 @@
       else navigateTo('view-role-select');
     }
 
-    function loginAdminAction() {
     async function loginAdminAction() {
       const passInput = document.getElementById('admin-password-input');
       const password = passInput ? passInput.value.trim() : '';
@@ -1990,9 +1843,6 @@
       document.getElementById('photo-modal').classList.add('hidden');
     }
 
-    // =========================================================================
-    // KONTROL ADMINISTRATOR (TEMA, FILTER & CUSTOM FRAME)
-    // =========================================================================
     function populateAdminForm() {
       const s = STATE.settings;
       const titleEl = document.getElementById('admin-event-title');
@@ -2007,7 +1857,6 @@
       const radios = document.querySelectorAll('input[name="admin-theme"]');
       radios.forEach(r => { r.checked = (r.value === s.themeMode); });
 
-      // Tampilkan preview jika ada background tema kustom yang aktif
       const bgPreviewBox = document.getElementById('admin-bg-preview-box');
       const bgPreviewImg = document.getElementById('admin-bg-preview-img');
       if (bgPreviewBox && bgPreviewImg) {
@@ -2022,12 +1871,6 @@
       renderAdminCustomFramesList();
     }
 
-    function saveAdminSettingsAction() {
-      const checkedRadio = document.querySelector('input[name="admin-theme"]:checked');
-      const selectedTheme = checkedRadio ? checkedRadio.value : (STATE.settings.themeBgUrl ? 'custom-image' : 'light-vibrant');
-      const newSettings = {
-        eventTitle: document.getElementById('admin-event-title').value.trim(),
-        eventSubtitle: document.getElementById('admin-event-sub').value.trim(),
     async function saveAdminSettingsAction() {
       const checkedRadio = document.querySelector('input[name="admin-theme"]:checked');
       const selectedTheme = checkedRadio ? checkedRadio.value : (STATE.settings.themeBgUrl ? 'custom-image' : 'light-vibrant');
@@ -2219,6 +2062,7 @@
       `).join('');
       lucide.createIcons();
     }
+
     async function deleteCustomFrameAction(frameId) {
       if (isGAS || (GAS_WEBAPP_URL && GAS_WEBAPP_URL.indexOf('http') === 0)) {
         try {
