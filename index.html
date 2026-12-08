@@ -620,7 +620,7 @@
           </div>
 
           <p class="text-[11px] text-brand-muted leading-snug">
-            Unggah file overlay <strong>PNG transparan</strong> untuk masing-masing pilihan jumlah foto. Mengunggah bingkai baru pada slot yang sudah terisi akan menggantikan bingkai lama pada slot tersebut.
+            Unggah file <strong>PNG</strong> dengan area foto transparan atau kotak <strong>green screen hijau solid</strong> (otomatis terdeteksi & ditembuskan saat cetak). Mengunggah bingkai baru pada slot yang sudah terisi akan menggantikan bingkai lama pada slot tersebut.
           </p>
 
           <div class="space-y-3.5">
@@ -631,7 +631,7 @@
                 <span id="slot-status-polaroid" class="px-2 py-0.5 rounded-full bg-gray-200 text-brand-muted text-[10px] font-bold">Default</span>
               </div>
               <p id="hint-frame-polaroid" class="text-[10.5px] text-brand-muted leading-snug">
-                Mode <strong>Size Original</strong>: unggah PNG <strong>1000 × 1500 px</strong> (rasio 2:3) dengan 1 area foto transparan.
+                Mode <strong>Size Original</strong>: unggah PNG <strong>1000 × 1500 px</strong> (rasio 2:3) dengan 1 area foto transparan atau kotak hijau solid.
               </p>
               <div id="preview-box-polaroid" class="hidden flex items-center justify-between gap-2 p-2 rounded-xl bg-white border border-gray-200">
                 <div class="flex items-center gap-2.5 min-w-0">
@@ -663,7 +663,7 @@
                 <span id="slot-status-4r" class="px-2 py-0.5 rounded-full bg-gray-200 text-brand-muted text-[10px] font-bold">Default</span>
               </div>
               <p id="hint-frame-4r" class="text-[10.5px] text-brand-muted leading-snug">
-                Mode <strong>Size Original</strong>: unggah PNG <strong>1000 × 1500 px</strong> (rasio 2:3) dengan 2 area foto transparan.
+                Mode <strong>Size Original</strong>: unggah PNG <strong>1000 × 1500 px</strong> (rasio 2:3) dengan 2 area foto transparan atau kotak hijau solid.
               </p>
               <div id="preview-box-4r" class="hidden flex items-center justify-between gap-2 p-2 rounded-xl bg-white border border-gray-200">
                 <div class="flex items-center gap-2.5 min-w-0">
@@ -695,7 +695,7 @@
                 <span id="slot-status-strip" class="px-2 py-0.5 rounded-full bg-gray-200 text-brand-muted text-[10px] font-bold">Default</span>
               </div>
               <p id="hint-frame-strip" class="text-[10.5px] text-brand-muted leading-snug">
-                Mode <strong>Size Original</strong>: unggah PNG <strong>600 × 1800 px</strong> (rasio 1:3) dengan 3 area foto transparan.
+                Mode <strong>Size Original</strong>: unggah PNG <strong>600 × 1800 px</strong> (rasio 1:3) dengan 3 area foto transparan atau kotak hijau solid.
               </p>
               <div id="preview-box-strip" class="hidden flex items-center justify-between gap-2 p-2 rounded-xl bg-white border border-gray-200">
                 <div class="flex items-center gap-2.5 min-w-0">
@@ -859,13 +859,14 @@
         { id: 'def-strip', name: 'Photo Strip 3', type: 'strip', photoCount: 3, accent: '#264EE4' }
       ],
       customFrames: [],
-      gallery: []
+      gallery: [],
+      galleryRenderLimit: 24,
+      overlayCache: new Map()
     };
 
     const isGAS = typeof google !== 'undefined' && google.script && google.script.run;
-    // Isi dengan URL Web App Apps Script Anda (diakhiri /exec) saat di-hosting di luar GAS
-    const GAS_WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbzT0rmA2f3BlOiShQwwXjPdT5GvhioX9LF3uLPJcEvkOttBVOnvW8ntcuoXuiQqjiid/exec';
-    const CACHE_STORAGE_KEY = 'snapvibe_io_cache_v2';
+    const GAS_WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbyQn1SwH77jvlKWjTy_VKEUGG4DvkzRZBMlb5RXpSYRp0e7pKjUBlA_8h3aNBFYFuS8/exec';
+    const CACHE_STORAGE_KEY = 'snapvibe_io_cache_v3';
 
     async function callBackend(action, payload = {}) {
       if (isGAS) {
@@ -907,9 +908,14 @@
 
     function saveCachedAppData() {
       try {
-        // Hindari menyimpan dataURL base64 berukuran besar di localStorage agar tidak melebihi kuota 5MB
-        const lightweightGallery = STATE.gallery.slice(0, 60).map(item => ({
-          ...item,
+        const lightweightGallery = STATE.gallery.slice(0, 50).map(item => ({
+          id: item.id,
+          timestamp: item.timestamp,
+          guestName: item.guestName,
+          greetingMessage: item.greetingMessage,
+          frameType: item.frameType,
+          filterUsed: item.filterUsed,
+          fileId: item.fileId,
           imageUrl: (item.imageUrl && item.imageUrl.startsWith('data:')) ? '' : item.imageUrl
         })).filter(item => item.imageUrl);
 
@@ -984,9 +990,11 @@
             return;
           }
           if (data.settings) STATE.settings = { ...STATE.settings, ...data.settings };
-          if (Array.isArray(data.customFrames)) STATE.customFrames = data.customFrames;
+          if (Array.isArray(data.customFrames)) {
+            STATE.customFrames = data.customFrames;
+            STATE.overlayCache.clear();
+          }
           if (Array.isArray(data.gallery)) {
-            // Pertahankan foto lokal yang sedang dalam proses background sync jika belum masuk respons server
             const pendingLocal = STATE.gallery.filter(g => g.isSyncing);
             const serverIds = new Set(data.gallery.map(g => g.id));
             const merged = [...pendingLocal.filter(p => !serverIds.has(p.id)), ...data.gallery];
@@ -1046,7 +1054,26 @@
     }
 
     function getAllAvailableFrames() {
-      return [...STATE.customFrames, ...STATE.defaultFrames];
+      const slots = [
+        { type: 'polaroid', count: 1 },
+        { type: '4r', count: 2 },
+        { type: 'strip', count: 3 }
+      ];
+
+      return slots.map(slot => {
+        const customMatch = STATE.customFrames.find(
+          f => String(f.type || '').toLowerCase() === slot.type || Number(f.photoCount) === slot.count
+        );
+        if (customMatch) {
+          return {
+            ...customMatch,
+            type: slot.type,
+            photoCount: slot.count,
+            isCustom: true
+          };
+        }
+        return STATE.defaultFrames.find(d => d.type === slot.type || d.photoCount === slot.count);
+      }).filter(Boolean);
     }
 
     function renderFrameSelectionGrid() {
@@ -1056,6 +1083,13 @@
       const allFrames = getAllAvailableFrames();
       if (!STATE.guest.selectedFrame && allFrames.length > 0) {
         STATE.guest.selectedFrame = allFrames[0];
+      } else if (STATE.guest.selectedFrame) {
+        const matchedCurrent = allFrames.find(
+          f => f.id === STATE.guest.selectedFrame.id ||
+               f.type === STATE.guest.selectedFrame.type ||
+               Number(f.photoCount) === Number(STATE.guest.selectedFrame.photoCount)
+        );
+        if (matchedCurrent) STATE.guest.selectedFrame = matchedCurrent;
       }
 
       const isStory916 = STATE.settings.frameLayoutSize === 'story-9-16';
@@ -1717,6 +1751,86 @@
       return y;
     }
 
+    /**
+     * Memproses gambar overlay PNG:
+     * Jika bingkai memiliki kotak hijau solid (green screen template) dan transparansinya minim,
+     * piksel hijau dominan diubah menjadi transparan sehingga foto di baliknya tampil.
+     */
+    function prepareOverlayForCanvas(rawImg) {
+      if (!rawImg || !rawImg.naturalWidth || !rawImg.naturalHeight) return rawImg;
+
+      const cacheKey = rawImg.src;
+      if (STATE.overlayCache.has(cacheKey)) {
+        return STATE.overlayCache.get(cacheKey);
+      }
+
+      try {
+        const maxDim = 1600;
+        const scale = Math.min(1, maxDim / Math.max(rawImg.naturalWidth, rawImg.naturalHeight));
+        const w = Math.max(1, Math.round(rawImg.naturalWidth * scale));
+        const h = Math.max(1, Math.round(rawImg.naturalHeight * scale));
+
+        const workCanvas = document.createElement('canvas');
+        workCanvas.width = w;
+        workCanvas.height = h;
+        const wCtx = workCanvas.getContext('2d', { willReadFrequently: true });
+        wCtx.drawImage(rawImg, 0, 0, w, h);
+
+        const imgData = wCtx.getImageData(0, 0, w, h);
+        const data = imgData.data;
+
+        let transparentPixels = 0;
+        let greenCandidates = 0;
+        const totalPixels = w * h;
+
+        for (let i = 0; i < data.length; i += 4) {
+          const r = data[i];
+          const g = data[i + 1];
+          const b = data[i + 2];
+          const a = data[i + 3];
+
+          if (a < 30) {
+            transparentPixels++;
+          }
+          // Deteksi warna hijau solid / green screen (G dominan tinggi dibanding R dan B)
+          if (a > 150 && g > 110 && (g - r) > 45 && (g - b) > 35) {
+            greenCandidates++;
+          }
+        }
+
+        const transparentRatio = transparentPixels / totalPixels;
+        const greenRatio = greenCandidates / totalPixels;
+
+        // Terapkan chroma key hijau jika area transparan sangat sedikit (< 3%) namun area hijau cukup luas (> 5%)
+        if (transparentRatio < 0.03 && greenRatio > 0.05) {
+          for (let i = 0; i < data.length; i += 4) {
+            const r = data[i];
+            const g = data[i + 1];
+            const b = data[i + 2];
+            const diffRB = g - Math.max(r, b);
+
+            if (g > 95 && diffRB > 32) {
+              if (diffRB > 65) {
+                data[i + 3] = 0;
+              } else {
+                // Feathering halus di tepi kotak hijau agar tidak ada garis kasar
+                const factor = Math.max(0, Math.min(1, (65 - diffRB) / 33));
+                data[i + 3] = Math.round(data[i + 3] * factor);
+              }
+            }
+          }
+          wCtx.putImageData(imgData, 0, 0);
+          STATE.overlayCache.set(cacheKey, workCanvas);
+          return workCanvas;
+        }
+
+        STATE.overlayCache.set(cacheKey, rawImg);
+        return rawImg;
+      } catch (e) {
+        return rawImg;
+      }
+    }
+
     async function syncPhotoToServerBackground(tempId, payload, attempt = 1) {
       const statusEl = document.getElementById('print-status-text');
       try {
@@ -1735,7 +1849,6 @@
         showToast('Foto berhasil disimpan ke Google Drive!', 'success');
       } catch (err) {
         if (attempt < 2) {
-          // Otomatis coba ulang 1 kali jika jaringan sempat tersendat
           setTimeout(() => {
             syncPhotoToServerBackground(tempId, payload, attempt + 1);
           }, 1200);
@@ -1762,10 +1875,11 @@
       const frame = STATE.guest.selectedFrame;
       const photos = STATE.guest.capturedPhotos;
 
-      let overlayImg = null;
+      let overlayDrawable = null;
       if (frame.imageUrl) {
         try {
-          overlayImg = await loadImage(frame.imageUrl, true);
+          const rawOverlay = await loadImage(frame.imageUrl, true);
+          overlayDrawable = prepareOverlayForCanvas(rawOverlay);
         } catch (err) {
           console.warn('Gagal memuat overlay frame kustom:', err);
         }
@@ -1777,13 +1891,16 @@
       let width = isStory916 ? 1080 : (count === 3 ? 600 : 1000);
       let height = isStory916 ? 1920 : (count === 3 ? 1800 : 1500);
 
-      if (overlayImg && overlayImg.naturalWidth && overlayImg.naturalHeight) {
+      const overlayW = overlayDrawable ? (overlayDrawable.naturalWidth || overlayDrawable.width) : 0;
+      const overlayH = overlayDrawable ? (overlayDrawable.naturalHeight || overlayDrawable.height) : 0;
+
+      if (overlayW && overlayH) {
         if (isStory916) {
           width = 1080;
           height = 1920;
         } else {
           width = count === 3 ? 600 : 1000;
-          height = Math.round(width * (overlayImg.naturalHeight / overlayImg.naturalWidth));
+          height = Math.round(width * (overlayH / overlayW));
         }
       }
 
@@ -1858,11 +1975,9 @@
         drawCoverImage(ctx, img, s.x, s.y, s.w, s.h);
       }
 
-      if (overlayImg) {
-        ctx.drawImage(overlayImg, 0, 0, width, height);
-      }
-
-      if (!overlayImg) {
+      if (overlayDrawable) {
+        ctx.drawImage(overlayDrawable, 0, 0, width, height);
+      } else {
         const maxTextW = width - padX * 2;
         const scaleFactor = width / 1000;
         const nameFontSize = Math.max(22, Math.round(34 * scaleFactor));
@@ -1892,7 +2007,6 @@
         drawWrappedCenteredText(ctx, STATE.settings.watermarkText || '#SnapVibeEvent2026', width / 2, clampedWatermarkY, maxTextW, waterFontSize + 4, 1);
       }
 
-      // Gunakan JPEG kualitas 0.92 agar ukuran file ~350KB (4x lebih cepat diunggah & diunduh)
       const finalDataUrl = canvas.toDataURL('image/jpeg', 0.92);
       const safeFileName = `SnapVibe_${(STATE.guest.name || 'Tamu').replace(/[^a-zA-Z0-9_-]/g, '_')}_${Date.now()}.jpg`;
       STATE.guest.lastResultDataUrl = finalDataUrl;
@@ -1914,7 +2028,6 @@
         wrapper.classList.add('animate-print-out');
       });
 
-      // Optimistic UI: langsung tampilkan foto di galeri & halaman cetak tanpa menunggu server
       const tempId = 'TMP-' + Date.now();
       const optimisticPhoto = {
         id: tempId,
@@ -1995,7 +2108,6 @@
         setTimeout(() => URL.revokeObjectURL(blobUrl), 8000);
         showToast('Foto berhasil diunduh ke perangkat!', 'success');
       } catch (err) {
-        // Fallback membuka gambar di tab baru jika diblokir sandbox iframe
         window.open(srcUrl, '_blank');
         showToast('Membuka foto untuk disimpan...', 'info');
       }
@@ -2053,9 +2165,15 @@
     }
 
     function openGallery() {
+      STATE.galleryRenderLimit = 24;
       updateGalleryFrameFilterOptions();
       renderGalleryGrid();
       navigateTo('view-gallery');
+    }
+
+    function loadMoreGalleryPhotos() {
+      STATE.galleryRenderLimit += 24;
+      renderGalleryGrid();
     }
 
     function backFromGallery() {
@@ -2170,6 +2288,7 @@
       const frameSelect = document.getElementById('gallery-frame-filter');
       if (searchInput) searchInput.value = '';
       if (frameSelect) frameSelect.value = 'all';
+      STATE.galleryRenderLimit = 24;
       renderGalleryGrid();
     }
 
@@ -2201,9 +2320,12 @@
         return matchFrame && matchQuery;
       });
 
+      const visiblePhotos = filteredPhotos.slice(0, STATE.galleryRenderLimit);
+      const hasMore = filteredPhotos.length > visiblePhotos.length;
+
       const summaryEl = document.getElementById('gallery-filter-summary');
       if (summaryEl) {
-        summaryEl.textContent = `Menampilkan ${filteredPhotos.length} dari ${STATE.gallery.length} foto`;
+        summaryEl.textContent = `Menampilkan ${visiblePhotos.length} dari ${filteredPhotos.length} foto (Total ${STATE.gallery.length})`;
       }
 
       if (STATE.gallery.length === 0) {
@@ -2233,7 +2355,7 @@
         return;
       }
 
-      grid.innerHTML = filteredPhotos.map(photo => {
+      const cardsHtml = visiblePhotos.map(photo => {
         const safeId = String(photo.id || '');
         const deleteBtnHtml = isAdmin
           ? `<button type="button" onclick="event.stopPropagation(); deleteGalleryPhotoAction('${safeId}')" class="absolute top-2 right-2 z-10 w-8 h-8 rounded-full bg-red-600/90 text-white flex items-center justify-center shadow-md hover:bg-red-700 active:scale-90 transition" title="Hapus Foto">
@@ -2250,7 +2372,7 @@
             ${syncBadgeHtml}
             ${deleteBtnHtml}
             <div class="w-full aspect-[3/4] rounded-xl overflow-hidden bg-brand-bg flex items-center justify-center">
-              <img src="${photo.imageUrl}" alt="${photo.guestName || 'Foto Tamu'}" loading="lazy" class="w-full h-full object-cover group-hover:scale-[1.03] transition duration-300">
+              <img src="${photo.imageUrl}" alt="${photo.guestName || 'Foto Tamu'}" loading="lazy" decoding="async" class="w-full h-full object-cover group-hover:scale-[1.03] transition duration-300">
             </div>
             <div class="px-1 pb-0.5 min-w-0">
               <p class="text-xs font-extrabold truncate">${photo.guestName || 'Tamu'}</p>
@@ -2260,6 +2382,15 @@
         `;
       }).join('');
 
+      const loadMoreHtml = hasMore
+        ? `<div class="col-span-full pt-2 flex justify-center">
+            <button type="button" onclick="loadMoreGalleryPhotos()" class="px-5 py-2.5 rounded-full bg-white text-brand-dark text-xs font-extrabold shadow-soft border border-black/5 hover:bg-gray-50 transition">
+              Muat Lebih Banyak (${filteredPhotos.length - visiblePhotos.length} foto lagi)
+            </button>
+          </div>`
+        : '';
+
+      grid.innerHTML = cardsHtml + loadMoreHtml;
       lucide.createIcons();
     }
 
@@ -2340,15 +2471,15 @@
       if (layoutMode === 'story-9-16') {
         badgeEl.textContent = 'Portrait 9:16';
         badgeEl.className = 'px-2 py-0.5 rounded-full bg-brand-lime text-brand-dark text-[10px] font-extrabold uppercase shrink-0';
-        if (hintPolaroid) hintPolaroid.innerHTML = 'Mode <strong>Portrait 9:16</strong>: unggah PNG <strong>1080 × 1920 px</strong> dengan 1 area foto portrait transparan.';
-        if (hint4r) hint4r.innerHTML = 'Mode <strong>Portrait 9:16</strong>: unggah PNG <strong>1080 × 1920 px</strong> dengan 2 area foto bertumpuk transparan.';
-        if (hintStrip) hintStrip.innerHTML = 'Mode <strong>Portrait 9:16</strong>: unggah PNG <strong>1080 × 1920 px</strong> dengan 3 area foto vertikal transparan.';
+        if (hintPolaroid) hintPolaroid.innerHTML = 'Mode <strong>Portrait 9:16</strong>: unggah PNG <strong>1080 × 1920 px</strong> dengan 1 area foto portrait transparan atau kotak hijau solid.';
+        if (hint4r) hint4r.innerHTML = 'Mode <strong>Portrait 9:16</strong>: unggah PNG <strong>1080 × 1920 px</strong> dengan 2 area foto bertumpuk transparan atau kotak hijau solid.';
+        if (hintStrip) hintStrip.innerHTML = 'Mode <strong>Portrait 9:16</strong>: unggah PNG <strong>1080 × 1920 px</strong> dengan 3 area foto vertikal transparan atau kotak hijau solid.';
       } else {
         badgeEl.textContent = 'Size Original';
         badgeEl.className = 'px-2 py-0.5 rounded-full bg-brand-blue/10 text-brand-blue text-[10px] font-extrabold uppercase shrink-0';
-        if (hintPolaroid) hintPolaroid.innerHTML = 'Mode <strong>Size Original</strong>: unggah PNG <strong>1000 × 1500 px</strong> (rasio 2:3) dengan 1 area foto transparan.';
-        if (hint4r) hint4r.innerHTML = 'Mode <strong>Size Original</strong>: unggah PNG <strong>1000 × 1500 px</strong> (rasio 2:3) dengan 2 area foto transparan.';
-        if (hintStrip) hintStrip.innerHTML = 'Mode <strong>Size Original</strong>: unggah PNG <strong>600 × 1800 px</strong> (rasio 1:3) dengan 3 area foto transparan.';
+        if (hintPolaroid) hintPolaroid.innerHTML = 'Mode <strong>Size Original</strong>: unggah PNG <strong>1000 × 1500 px</strong> (rasio 2:3) dengan 1 area foto transparan atau kotak hijau solid.';
+        if (hint4r) hint4r.innerHTML = 'Mode <strong>Size Original</strong>: unggah PNG <strong>1000 × 1500 px</strong> (rasio 2:3) dengan 2 area foto transparan atau kotak hijau solid.';
+        if (hintStrip) hintStrip.innerHTML = 'Mode <strong>Size Original</strong>: unggah PNG <strong>600 × 1800 px</strong> (rasio 1:3) dengan 3 area foto transparan atau kotak hijau solid.';
       }
     }
 
@@ -2404,7 +2535,6 @@
       btn.disabled = true;
       btn.innerHTML = '<span>Menyimpan...</span>';
 
-      // Optimistic UI: langsung terapkan ke tampilan tanpa menunggu server
       STATE.settings = { ...STATE.settings, ...newSettings };
       saveCachedAppData();
       applySettingsToUI();
@@ -2552,11 +2682,13 @@
       const name = (nameInput && nameInput.value.trim()) ? nameInput.value.trim() : defaultTitles[slotType];
 
       if (!fileInput || !fileInput.files || !fileInput.files[0]) {
-        return showToast('Pilih file gambar PNG transparan terlebih dahulu!', 'warning');
+        return showToast('Pilih file gambar PNG terlebih dahulu!', 'warning');
       }
 
       const file = fileInput.files[0];
-      const existingFrames = STATE.customFrames.filter(f => f.type === slotType || Number(f.photoCount) === photoCount);
+      const existingFrames = STATE.customFrames.filter(
+        f => String(f.type || '').toLowerCase() === slotType || Number(f.photoCount) === photoCount
+      );
 
       const reader = new FileReader();
       reader.onload = async function(e) {
@@ -2571,7 +2703,7 @@
           try {
             for (const oldFrame of existingFrames) {
               try {
-                await callBackend('deleteCustomFrame', { frameId: oldFrame.id });
+                await callBackend('deleteCustomFrame', { frameId: oldFrame.id, type: slotType, photoCount });
               } catch (delErr) {}
             }
 
@@ -2581,13 +2713,17 @@
             lucide.createIcons();
 
             if (res && res.frame) {
-              STATE.customFrames = STATE.customFrames.filter(f => !(f.type === slotType || Number(f.photoCount) === photoCount));
+              STATE.customFrames = STATE.customFrames.filter(
+                f => !(String(f.type || '').toLowerCase() === slotType || Number(f.photoCount) === photoCount)
+              );
               STATE.customFrames.push(res.frame);
+              STATE.overlayCache.clear();
+              STATE.guest.selectedFrame = res.frame;
               saveCachedAppData();
               applySettingsToUI();
               if (nameInput) nameInput.value = '';
               fileInput.value = '';
-              showToast(`Bingkai ${photoCount} Foto berhasil diperbarui!`, 'success');
+              showToast(`Bingkai ${photoCount} Foto berhasil diperbarui & aktif!`, 'success');
             }
           } catch (err) {
             btn.disabled = false;
@@ -2599,14 +2735,19 @@
           btn.disabled = false;
           btn.innerHTML = '<i data-lucide="upload-cloud" class="w-3.5 h-3.5 text-brand-lime"></i><span>Unggah</span>';
           lucide.createIcons();
-          STATE.customFrames = STATE.customFrames.filter(f => !(f.type === slotType || Number(f.photoCount) === photoCount));
-          STATE.customFrames.push({
+          const newFrameObj = {
             id: 'CUST-' + Date.now(),
             name,
             type: slotType,
             photoCount,
             imageUrl: base64
-          });
+          };
+          STATE.customFrames = STATE.customFrames.filter(
+            f => !(String(f.type || '').toLowerCase() === slotType || Number(f.photoCount) === photoCount)
+          );
+          STATE.customFrames.push(newFrameObj);
+          STATE.overlayCache.clear();
+          STATE.guest.selectedFrame = newFrameObj;
           applySettingsToUI();
           if (nameInput) nameInput.value = '';
           fileInput.value = '';
@@ -2624,7 +2765,9 @@
       ];
 
       slots.forEach(slot => {
-        const matched = STATE.customFrames.find(f => f.type === slot.type || Number(f.photoCount) === slot.count);
+        const matched = STATE.customFrames.find(
+          f => String(f.type || '').toLowerCase() === slot.type || Number(f.photoCount) === slot.count
+        );
         const statusEl = document.getElementById(`slot-status-${slot.type}`);
         const previewBox = document.getElementById(`preview-box-${slot.type}`);
         const previewImg = document.getElementById(`preview-img-${slot.type}`);
@@ -2650,18 +2793,30 @@
     }
 
     async function deleteFrameSlotAction(slotType, photoCount) {
-      const targets = STATE.customFrames.filter(f => f.type === slotType || Number(f.photoCount) === photoCount);
+      const targets = STATE.customFrames.filter(
+        f => String(f.type || '').toLowerCase() === slotType || Number(f.photoCount) === photoCount
+      );
       if (targets.length === 0) return;
 
       const backupFrames = [...STATE.customFrames];
-      STATE.customFrames = STATE.customFrames.filter(f => !(f.type === slotType || Number(f.photoCount) === photoCount));
+      STATE.customFrames = STATE.customFrames.filter(
+        f => !(String(f.type || '').toLowerCase() === slotType || Number(f.photoCount) === photoCount)
+      );
+      STATE.overlayCache.clear();
+      if (
+        STATE.guest.selectedFrame &&
+        (String(STATE.guest.selectedFrame.type || '').toLowerCase() === slotType ||
+         Number(STATE.guest.selectedFrame.photoCount) === photoCount)
+      ) {
+        STATE.guest.selectedFrame = STATE.defaultFrames.find(d => d.type === slotType) || STATE.defaultFrames[0];
+      }
       saveCachedAppData();
       applySettingsToUI();
 
       if (isGAS || (GAS_WEBAPP_URL && GAS_WEBAPP_URL.indexOf('http') === 0)) {
         try {
           for (const frame of targets) {
-            await callBackend('deleteCustomFrame', { frameId: frame.id });
+            await callBackend('deleteCustomFrame', { frameId: frame.id, type: slotType, photoCount });
           }
           showToast(`Bingkai kustom ${photoCount} Foto dihapus (kembali ke bingkai bawaan).`, 'info');
         } catch (err) {
