@@ -937,7 +937,7 @@
     };
 
     const isGAS = typeof google !== 'undefined' && google.script && google.script.run;
-    const GAS_WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbyD6kY4dE2VpjFlxpEu5ZWo61DkItFH5h4lWfcGN4EjdFdoo31OkZRzkySJ9YLIoN9i/exec';
+    const GAS_WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbwpscCMrOLEKBNnyRxN7lrjpg2-TjKy9icmhQj_Oq4HkKHaZ7-9QHNuXVgnshyWPCtR/exec';
     const CACHE_STORAGE_KEY = 'snapvibe_io_cache_v3';
 
     async function callBackend(action, payload = {}) {
@@ -1898,6 +1898,82 @@
       ctx.drawImage(img, offsetX, offsetY, drawW, drawH, x, y, w, h);
     }
 
+    function drawGuestCaptionAndWatermark(ctx, width, height, padX, photoBottomY, safeBottomLimit, isDefaultWhiteFrame = false) {
+      const s = STATE.settings || {};
+      const showName = isTextSettingEnabled('showGuestName');
+      const showGreeting = isTextSettingEnabled('showGuestGreeting');
+      const showWatermark = isTextSettingEnabled('showWatermark');
+
+      const guestName = showName ? String(STATE.guest.name || '').trim() : '';
+      const guestGreeting = showGreeting ? String(STATE.guest.greeting || '').trim() : '';
+      const watermarkText = showWatermark ? String(s.watermarkText || '').trim() : '';
+
+      if (!guestName && !guestGreeting && !watermarkText) return;
+
+      const scaleFactor = Math.max(0.55, Math.min(1.6, width / 1000));
+      const nameFontSize = Math.round((Number(s.guestNameSize) || 34) * scaleFactor);
+      const greetingFontSize = Math.round((Number(s.guestGreetingSize) || 22) * scaleFactor);
+      const watermarkFontSize = Math.round((Number(s.watermarkSize) || 22) * scaleFactor);
+
+      const rawNameColor = (s.guestNameColor || '#FFFFFF').toUpperCase();
+      const rawGreetColor = (s.guestGreetingColor || '#F4F4F0').toUpperCase();
+      const rawWaterColor = (s.watermarkColor || '#D2F855').toUpperCase();
+
+      const nameColor = isDefaultWhiteFrame && rawNameColor === '#FFFFFF' ? '#18191C' : rawNameColor;
+      const greetColor = isDefaultWhiteFrame && (rawGreetColor === '#F4F4F0' || rawGreetColor === '#FFFFFF') ? '#4B5563' : rawGreetColor;
+      const waterColor = isDefaultWhiteFrame && (rawWaterColor === '#D2F855' || rawWaterColor === '#FFFFFF') ? '#264EE4' : rawWaterColor;
+
+      const maxTextW = Math.max(120, width - padX * 2);
+      const centerX = width / 2;
+
+      const nameLineH = Math.round(nameFontSize * 1.2);
+      const greetLineH = Math.round(greetingFontSize * 1.25);
+      const waterLineH = Math.round(watermarkFontSize * 1.25);
+
+      let totalHeight = 0;
+      if (guestName) totalHeight += nameLineH + Math.round(6 * scaleFactor);
+      if (guestGreeting) totalHeight += greetLineH + Math.round(6 * scaleFactor);
+      if (watermarkText) totalHeight += waterLineH;
+
+      const desiredTopY = photoBottomY + Math.round(14 * scaleFactor);
+      const maxAllowedTopY = Math.max(photoBottomY + 4, safeBottomLimit - totalHeight);
+      let cursorY = Math.min(desiredTopY, maxAllowedTopY);
+
+      ctx.save();
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'top';
+
+      if (!isDefaultWhiteFrame) {
+        ctx.shadowColor = 'rgba(0, 0, 0, 0.85)';
+        ctx.shadowBlur = Math.max(4, Math.round(8 * scaleFactor));
+        ctx.shadowOffsetX = 0;
+        ctx.shadowOffsetY = Math.max(1, Math.round(2 * scaleFactor));
+      } else {
+        ctx.shadowColor = 'transparent';
+        ctx.shadowBlur = 0;
+      }
+
+      if (guestName) {
+        ctx.font = `800 ${nameFontSize}px "Plus Jakarta Sans", sans-serif`;
+        ctx.fillStyle = nameColor;
+        cursorY = drawWrappedCenteredText(ctx, guestName, centerX, cursorY, maxTextW, nameLineH, 1) + Math.round(4 * scaleFactor);
+      }
+
+      if (guestGreeting) {
+        ctx.font = `italic 600 ${greetingFontSize}px "Plus Jakarta Sans", sans-serif`;
+        ctx.fillStyle = greetColor;
+        cursorY = drawWrappedCenteredText(ctx, `"${guestGreeting}"`, centerX, cursorY, maxTextW, greetLineH, 2) + Math.round(4 * scaleFactor);
+      }
+
+      if (watermarkText) {
+        ctx.font = `700 ${watermarkFontSize}px "Plus Jakarta Sans", sans-serif`;
+        ctx.fillStyle = waterColor;
+        drawWrappedCenteredText(ctx, watermarkText, centerX, cursorY, maxTextW, waterLineH, 1);
+      }
+
+      ctx.restore();
+    }
+
     function drawWrappedCenteredText(ctx, text, centerX, startY, maxWidth, lineHeight, maxLines = 2) {
       if (!text) return startY;
       const words = String(text).split(/\s+/);
@@ -1936,6 +2012,14 @@
      * Mendeteksi kotak green screen / area transparan pada bingkai PNG secara otomatis
      * menggunakan Connected-Component Labeling (BFS) untuk mendapatkan koordinat relatif (x, y, w, h).
      */
+    function isChromaKeyGreenPixel(r, g, b, a) {
+      if (a < 30) return false;
+      const maxRB = Math.max(r, b);
+      const diff = g - maxRB;
+      // Mendukung berbagai variasi green screen (cerah #00FF00, studio green, maupun hijau agak gelap)
+      return (g >= 75 && diff >= 24) || (g >= 110 && diff >= 16 && r < 175 && b < 175);
+    }
+
     function detectGreenScreenSlots(imgData, w, h, expectedCount = 1) {
       const data = imgData.data;
       const total = w * h;
@@ -1952,14 +2036,14 @@
 
         if (a < 30) {
           transparentCount++;
-        } else if (a > 150 && g > 105 && (g - Math.max(r, b)) > 36) {
+        } else if (isChromaKeyGreenPixel(r, g, b, a)) {
           mask[i] = 1;
           greenCount++;
         }
       }
 
       // Jika bingkai memakai transparansi alpha dan tidak memakai green screen
-      if (greenCount / total < 0.02 && transparentCount / total > 0.04) {
+      if (greenCount / total < 0.008 && transparentCount / total > 0.03) {
         for (let i = 0; i < total; i++) {
           if (data[i * 4 + 3] < 30) mask[i] = 1;
         }
@@ -1968,7 +2052,7 @@
       const visited = new Uint8Array(total);
       const boxes = [];
       const queue = new Int32Array(total);
-      const minArea = total * 0.015;
+      const minArea = total * 0.008;
 
       for (let y = 0; y < h; y++) {
         for (let x = 0; x < w; x++) {
@@ -2085,7 +2169,7 @@
           if (a < 30) {
             transparentPixels++;
           }
-          if (a > 150 && g > 105 && (g - Math.max(r, b)) > 36) {
+          if (isChromaKeyGreenPixel(r, g, b, a)) {
             greenCandidates++;
           }
         }
@@ -2093,23 +2177,29 @@
         const transparentRatio = transparentPixels / totalPixels;
         const greenRatio = greenCandidates / totalPixels;
 
-        if (transparentRatio < 0.03 && greenRatio > 0.02) {
+        if (greenRatio > 0.008) {
           for (let i = 0; i < data.length; i += 4) {
             const r = data[i];
             const g = data[i + 1];
             const b = data[i + 2];
+            const a = data[i + 3];
             const diffRB = g - Math.max(r, b);
 
-            if (g > 95 && diffRB > 32) {
-              if (diffRB > 65) {
+            if (a > 20 && ((g >= 75 && diffRB >= 24) || (g >= 105 && diffRB >= 14 && r < 180 && b < 180))) {
+              if (diffRB >= 45 && g >= 95) {
                 data[i + 3] = 0;
               } else {
-                const factor = Math.max(0, Math.min(1, (65 - diffRB) / 33));
-                data[i + 3] = Math.round(data[i + 3] * factor);
+                const factor = Math.max(0, Math.min(1, (45 - diffRB) / 31));
+                data[i + 3] = Math.round(a * factor);
               }
             }
           }
           wCtx.putImageData(imgData, 0, 0);
+          STATE.overlayCache.set(cacheKey, workCanvas);
+          return workCanvas;
+        }
+
+        if (transparentRatio > 0.01) {
           STATE.overlayCache.set(cacheKey, workCanvas);
           return workCanvas;
         }
@@ -2155,6 +2245,10 @@
     }
 
     async function finalizeAndPrintPhoto() {
+      STATE.camera.isCountingDown = false;
+      const countdownOverlay = document.getElementById('countdown-overlay');
+      if (countdownOverlay) countdownOverlay.classList.add('hidden');
+
       if (STATE.camera.stream) {
         STATE.camera.stream.getTracks().forEach(track => track.stop());
         STATE.camera.stream = null;
@@ -2162,7 +2256,7 @@
 
       const canvas = document.getElementById('render-canvas');
       const ctx = canvas.getContext('2d');
-      const frame = STATE.guest.selectedFrame;
+      const frame = STATE.guest.selectedFrame || STATE.defaultFrames[0];
       const photos = STATE.guest.capturedPhotos;
 
       let overlayDrawable = null;
@@ -2171,7 +2265,12 @@
           const rawOverlay = await loadImage(frame.imageUrl, true);
           overlayDrawable = prepareOverlayForCanvas(rawOverlay);
         } catch (err) {
-          console.warn('Gagal memuat overlay frame kustom:', err);
+          try {
+            const fallbackOverlay = await loadImage(frame.imageUrl, false);
+            overlayDrawable = prepareOverlayForCanvas(fallbackOverlay);
+          } catch (err2) {
+            console.warn('Gagal memuat overlay frame kustom:', err2);
+          }
         }
       }
 
@@ -2275,9 +2374,13 @@
 
       for (let i = 0; i < slots.length; i++) {
         if (!photos[i]) continue;
-        const img = await loadImage(photos[i]);
-        const s = slots[i];
-        drawCoverImage(ctx, img, s.x, s.y, s.w, s.h);
+        try {
+          const img = await loadImage(photos[i]);
+          const s = slots[i];
+          drawCoverImage(ctx, img, s.x, s.y, s.w, s.h);
+        } catch (photoErr) {
+          console.warn('Gagal menggambar foto ke slot:', photoErr);
+        }
       }
 
       if (overlayDrawable) {
@@ -2286,7 +2389,26 @@
 
       drawGuestCaptionAndWatermark(ctx, width, height, padX, photoBottomY, safeBottomLimit, !overlayDrawable);
 
-      const finalDataUrl = canvas.toDataURL('image/jpeg', 0.92);
+      let finalDataUrl = '';
+      try {
+        finalDataUrl = canvas.toDataURL('image/jpeg', 0.92);
+      } catch (canvasErr) {
+        // Fallback jika canvas terkontaminasi CORS dari gambar eksternal
+        if (overlayDrawable) {
+          ctx.clearRect(0, 0, width, height);
+          ctx.fillStyle = '#FFFFFF';
+          ctx.fillRect(0, 0, width, height);
+          for (let i = 0; i < slots.length; i++) {
+            if (!photos[i]) continue;
+            const img = await loadImage(photos[i]);
+            const s = slots[i];
+            drawCoverImage(ctx, img, s.x, s.y, s.w, s.h);
+          }
+          drawGuestCaptionAndWatermark(ctx, width, height, padX, photoBottomY, safeBottomLimit, true);
+        }
+        finalDataUrl = canvas.toDataURL('image/jpeg', 0.92);
+      }
+
       const safeFileName = `SnapVibe_${(STATE.guest.name || 'Tamu').replace(/[^a-zA-Z0-9_-]/g, '_')}_${Date.now()}.jpg`;
       STATE.guest.lastResultDataUrl = finalDataUrl;
       STATE.guest.lastResultFileName = safeFileName;
