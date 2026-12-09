@@ -937,8 +937,52 @@
     };
 
     const isGAS = typeof google !== 'undefined' && google.script && google.script.run;
-    const GAS_WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbwpscCMrOLEKBNnyRxN7lrjpg2-TjKy9icmhQj_Oq4HkKHaZ7-9QHNuXVgnshyWPCtR/exec';
+    const GAS_WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbyEXOLEOlOrrjMn3OvoaTHScsq925ZmzyqUIuKpIFRbRmm26D6elK1pHkiKXliXYwdR/exec';
     const CACHE_STORAGE_KEY = 'snapvibe_io_cache_v3';
+    const SETTINGS_SYNC_META_KEY = 'snapvibe_last_settings_sync_v1';
+
+    function getSavedSettingsTimestamp() {
+      try {
+        const raw = localStorage.getItem(SETTINGS_SYNC_META_KEY);
+        if (!raw) return 0;
+        const parsed = JSON.parse(raw);
+        return Number(parsed && parsed.updatedAt) || 0;
+      } catch (e) {
+        return 0;
+      }
+    }
+
+    function markSettingsSynced(updatedAt = Date.now()) {
+      try {
+        const ts = Number(updatedAt) || Date.now();
+        STATE.settings.updatedAt = ts;
+        localStorage.setItem(SETTINGS_SYNC_META_KEY, JSON.stringify({ updatedAt: ts }));
+      } catch (e) {}
+    }
+
+    function mergeSettingsSafely(serverSettings) {
+      if (!serverSettings || typeof serverSettings !== 'object') return STATE.settings;
+      const localTs = Math.max(Number(STATE.settings.updatedAt) || 0, getSavedSettingsTimestamp());
+      const serverTs = Number(serverSettings.updatedAt) || 0;
+
+      // Jika setelan lokal baru disimpan lebih baru daripada timestamp yang dikembalikan server/cache lama,
+      // pertahankan setelan lokal yang baru dan jadwalkan sinkronisasi ulang ke server.
+      if (localTs > 0 && serverTs > 0 && localTs > serverTs) {
+        return { ...serverSettings, ...STATE.settings, updatedAt: localTs };
+      }
+
+      if (localTs > 0 && serverTs === 0) {
+        const merged = { ...STATE.settings, ...serverSettings };
+        // Jika server belum memiliki timestamp (misalnya dari cache lama atau sheet lama),
+        // jangan timpa field yang sudah diubah secara lokal jika waktu simpannya baru (< 2 menit)
+        if (Date.now() - localTs < 120000) {
+          return { ...merged, ...STATE.settings, updatedAt: localTs };
+        }
+      }
+
+      const finalTs = Math.max(localTs, serverTs);
+      return { ...DEFAULT_APP_SETTINGS, ...serverSettings, updatedAt: finalTs };
+    }
 
     async function callBackend(action, payload = {}) {
       if (isGAS) {
@@ -970,7 +1014,13 @@
         const raw = localStorage.getItem(CACHE_STORAGE_KEY);
         if (!raw) return;
         const parsed = JSON.parse(raw);
-        if (parsed.settings) STATE.settings = { ...STATE.settings, ...parsed.settings };
+        if (parsed.settings) {
+          STATE.settings = { ...DEFAULT_APP_SETTINGS, ...STATE.settings, ...parsed.settings };
+          const savedTs = getSavedSettingsTimestamp();
+          if (savedTs > (Number(STATE.settings.updatedAt) || 0)) {
+            STATE.settings.updatedAt = savedTs;
+          }
+        }
         if (Array.isArray(parsed.customFrames)) STATE.customFrames = parsed.customFrames;
         if (Array.isArray(parsed.gallery)) STATE.gallery = parsed.gallery;
       } catch (e) {
@@ -1061,7 +1111,16 @@
             applySettingsToUI();
             return;
           }
-          if (data.settings) STATE.settings = { ...STATE.settings, ...data.settings };
+          if (data.settings) {
+            STATE.settings = mergeSettingsSafely(data.settings);
+            const serverTs = Number(data.settings.updatedAt) || 0;
+            const localTs = Math.max(Number(STATE.settings.updatedAt) || 0, getSavedSettingsTimestamp());
+            if (localTs > serverTs) {
+              try {
+                await callBackend('saveAdminSettings', { ...STATE.settings, updatedAt: localTs });
+              } catch (syncErr) {}
+            }
+          }
           if (Array.isArray(data.customFrames)) {
             STATE.customFrames = data.customFrames;
             STATE.overlayCache.clear();
@@ -1623,7 +1682,7 @@
           const slotAspect = getSlotAspectRatio(frame);
 
           const tempCanvas = document.createElement('canvas');
-          const baseSize = 1080;
+          const baseSize = 1100;
           if (slotAspect >= 1) {
             tempCanvas.width = baseSize;
             tempCanvas.height = Math.round(baseSize / slotAspect);
@@ -1645,7 +1704,7 @@
             ctx.translate(tempCanvas.width, 0);
             ctx.scale(-1, 1);
           }
-          drawCoverImage(ctx, img, 0, 0, tempCanvas.width, tempCanvas.height);
+          drawCropToFrameSlot(ctx, img, 0, 0, tempCanvas.width, tempCanvas.height);
 
           triggerScreenFlashPreview();
           STATE.guest.capturedPhotos.push(tempCanvas.toDataURL('image/jpeg', 0.92));
@@ -1898,60 +1957,114 @@
       ctx.drawImage(img, offsetX, offsetY, drawW, drawH, x, y, w, h);
     }
 
-    function drawGuestCaptionAndWatermark(ctx, width, height, padX, photoBottomY, safeBottomLimit, isDefaultWhiteFrame = false) {
-      const s = STATE.settings || {};
+    /**
+     * Menggambar foto ke dalam slot bingkai tanpa zoom berlebih:
+     * Menyamakan lebar/tinggi sesuai skala asli (1:1 / natural scale) dan memotong (crop)
+     * bagian berlebih secara proporsional dari tengah, dengan batas aman agar tidak
+     * membesarkan foto kecil secara paksa.
+     */
+    function drawCropToFrameSlot(ctx, img, x, y, w, h) {
+      const srcW = img.videoWidth || img.naturalWidth || img.width;
+      const srcH = img.videoHeight || img.naturalHeight || img.height;
+      if (!srcW || !srcH || !w || !h) return;
+
+      const dstRatio = w / h;
+      const srcRatio = srcW / srcH;
+
+      // Hitung area potong (crop rectangle) pada koordinat asli gambar sesuai rasio slot
+      let cropW = srcW;
+      let cropH = srcH;
+      let cropX = 0;
+      let cropY = 0;
+
+      if (srcRatio > dstRatio) {
+        cropW = srcH * dstRatio;
+        cropX = (srcW - cropW) / 2;
+      } else {
+        cropH = srcW / dstRatio;
+        cropY = (srcH - cropH) / 2;
+      }
+
+      // Cegah pembesaran (zoom) berlebih apabila area potong jauh lebih kecil dari target slot
+      const scaleNeeded = Math.max(w / Math.max(1, cropW), h / Math.max(1, cropH));
+      if (scaleNeeded > 1.05) {
+        const maxCropW = w / 1.05;
+        const maxCropH = h / 1.05;
+        if (cropW > maxCropW || cropH > maxCropH) {
+          const shrinkRatio = Math.min(maxCropW / Math.max(1, cropW), maxCropH / Math.max(1, cropH));
+          const nextCropW = cropW * shrinkRatio;
+          const nextCropH = cropH * shrinkRatio;
+          cropX += (cropW - nextCropW) / 2;
+          cropY += (cropH - nextCropH) / 2;
+          cropW = nextCropW;
+          cropH = nextCropH;
+        }
+      }
+
+      ctx.drawImage(img, cropX, cropY, cropW, cropH, x, y, w, h);
+    }
+
+    function drawGuestCaptionAndWatermark(ctx, width, height, padX, photoBottomY, safeBottomLimit, isDefaultFrame = false) {
+      const s = STATE.settings;
       const showName = isTextSettingEnabled('showGuestName');
       const showGreeting = isTextSettingEnabled('showGuestGreeting');
       const showWatermark = isTextSettingEnabled('showWatermark');
 
-      const guestName = showName ? String(STATE.guest.name || '').trim() : '';
-      const guestGreeting = showGreeting ? String(STATE.guest.greeting || '').trim() : '';
-      const watermarkText = showWatermark ? String(s.watermarkText || '').trim() : '';
+      const guestName = showName ? (STATE.guest.name || '').trim() : '';
+      const guestGreeting = showGreeting ? (STATE.guest.greeting || '').trim() : '';
+      const watermarkText = showWatermark ? (s.watermarkText || '').trim() : '';
 
       if (!guestName && !guestGreeting && !watermarkText) return;
 
-      const scaleFactor = Math.max(0.55, Math.min(1.6, width / 1000));
-      const nameFontSize = Math.round((Number(s.guestNameSize) || 34) * scaleFactor);
-      const greetingFontSize = Math.round((Number(s.guestGreetingSize) || 22) * scaleFactor);
-      const watermarkFontSize = Math.round((Number(s.watermarkSize) || 22) * scaleFactor);
+      const scaleFactor = width / 1000;
+      const rawNameSize = Math.max(14, Math.min(72, Number(s.guestNameSize) || 34));
+      const rawGreetSize = Math.max(12, Math.min(56, Number(s.guestGreetingSize) || 22));
+      const rawWaterSize = Math.max(12, Math.min(56, Number(s.watermarkSize) || 22));
+
+      const nameFontSize = Math.max(14, Math.round(rawNameSize * scaleFactor));
+      const greetingFontSize = Math.max(12, Math.round(rawGreetSize * scaleFactor));
+      const watermarkFontSize = Math.max(12, Math.round(rawWaterSize * scaleFactor));
+
+      const nameLineH = Math.round(nameFontSize * 1.15);
+      const greetLineH = Math.round(greetingFontSize * 1.2);
+      const waterLineH = Math.round(watermarkFontSize * 1.15);
+
+      const maxTextW = Math.max(140, width - padX * 2);
+      const centerX = width / 2;
+
+      let totalTextH = 0;
+      if (guestName) totalTextH += nameLineH + Math.round(4 * scaleFactor);
+      if (guestGreeting) totalTextH += greetLineH * 1.4 + Math.round(4 * scaleFactor);
+      if (watermarkText) totalTextH += waterLineH;
+
+      const availableFooterH = Math.max(36, safeBottomLimit - photoBottomY);
+      let cursorY = photoBottomY + Math.max(Math.round(8 * scaleFactor), Math.round((availableFooterH - totalTextH) / 2)) + nameFontSize;
+      const maxAllowedY = safeBottomLimit - Math.round(4 * scaleFactor);
+      if (cursorY > maxAllowedY - totalTextH + nameFontSize) {
+        cursorY = Math.max(photoBottomY + nameFontSize + 4, safeBottomLimit - totalTextH);
+      }
 
       const rawNameColor = (s.guestNameColor || '#FFFFFF').toUpperCase();
       const rawGreetColor = (s.guestGreetingColor || '#F4F4F0').toUpperCase();
       const rawWaterColor = (s.watermarkColor || '#D2F855').toUpperCase();
 
-      const nameColor = isDefaultWhiteFrame && rawNameColor === '#FFFFFF' ? '#18191C' : rawNameColor;
-      const greetColor = isDefaultWhiteFrame && (rawGreetColor === '#F4F4F0' || rawGreetColor === '#FFFFFF') ? '#4B5563' : rawGreetColor;
-      const waterColor = isDefaultWhiteFrame && (rawWaterColor === '#D2F855' || rawWaterColor === '#FFFFFF') ? '#264EE4' : rawWaterColor;
-
-      const maxTextW = Math.max(120, width - padX * 2);
-      const centerX = width / 2;
-
-      const nameLineH = Math.round(nameFontSize * 1.2);
-      const greetLineH = Math.round(greetingFontSize * 1.25);
-      const waterLineH = Math.round(watermarkFontSize * 1.25);
-
-      let totalHeight = 0;
-      if (guestName) totalHeight += nameLineH + Math.round(6 * scaleFactor);
-      if (guestGreeting) totalHeight += greetLineH + Math.round(6 * scaleFactor);
-      if (watermarkText) totalHeight += waterLineH;
-
-      const desiredTopY = photoBottomY + Math.round(14 * scaleFactor);
-      const maxAllowedTopY = Math.max(photoBottomY + 4, safeBottomLimit - totalHeight);
-      let cursorY = Math.min(desiredTopY, maxAllowedTopY);
+      const nameColor = isDefaultFrame && rawNameColor === '#FFFFFF' ? '#18191C' : rawNameColor;
+      const greetColor = isDefaultFrame && (rawGreetColor === '#F4F4F0' || rawGreetColor === '#FFFFFF') ? '#4B5563' : rawGreetColor;
+      const waterColor = isDefaultFrame && (rawWaterColor === '#D2F855' || rawWaterColor === '#FFFFFF') ? '#264EE4' : rawWaterColor;
 
       ctx.save();
       ctx.textAlign = 'center';
-      ctx.textBaseline = 'top';
+      ctx.textBaseline = 'alphabetic';
 
-      if (!isDefaultWhiteFrame) {
-        ctx.shadowColor = 'rgba(0, 0, 0, 0.85)';
-        ctx.shadowBlur = Math.max(4, Math.round(8 * scaleFactor));
-        ctx.shadowOffsetX = 0;
-        ctx.shadowOffsetY = Math.max(1, Math.round(2 * scaleFactor));
+      if (isDefaultFrame) {
+        ctx.shadowColor = 'rgba(255, 255, 255, 0.7)';
+        ctx.shadowBlur = Math.max(2, Math.round(4 * scaleFactor));
       } else {
-        ctx.shadowColor = 'transparent';
-        ctx.shadowBlur = 0;
+        ctx.shadowColor = 'rgba(0, 0, 0, 0.82)';
+        ctx.shadowBlur = Math.max(4, Math.round(8 * scaleFactor));
       }
+      ctx.shadowOffsetX = 0;
+      ctx.shadowOffsetY = Math.max(1, Math.round(2 * scaleFactor));
 
       if (guestName) {
         ctx.font = `800 ${nameFontSize}px "Plus Jakarta Sans", sans-serif`;
@@ -2377,7 +2490,7 @@
         try {
           const img = await loadImage(photos[i]);
           const s = slots[i];
-          drawCoverImage(ctx, img, s.x, s.y, s.w, s.h);
+          drawCropToFrameSlot(ctx, img, s.x, s.y, s.w, s.h);
         } catch (photoErr) {
           console.warn('Gagal menggambar foto ke slot:', photoErr);
         }
@@ -2402,7 +2515,7 @@
             if (!photos[i]) continue;
             const img = await loadImage(photos[i]);
             const s = slots[i];
-            drawCoverImage(ctx, img, s.x, s.y, s.w, s.h);
+            drawCropToFrameSlot(ctx, img, s.x, s.y, s.w, s.h);
           }
           drawGuestCaptionAndWatermark(ctx, width, height, padX, photoBottomY, safeBottomLimit, true);
         }
@@ -2959,6 +3072,7 @@
       const nameSizeVal = Math.max(14, Math.min(72, Number(document.getElementById('admin-name-size').value) || 34));
       const greetSizeVal = Math.max(12, Math.min(56, Number(document.getElementById('admin-greeting-size').value) || 22));
       const waterSizeVal = Math.max(12, Math.min(56, Number(document.getElementById('admin-watermark-size').value) || 22));
+      const syncedAt = Date.now();
 
       const newSettings = {
         eventTitle: document.getElementById('admin-event-title').value.trim(),
@@ -2976,20 +3090,24 @@
         frameLayoutSize: selectedLayoutSize,
         themeMode: selectedTheme,
         activeFilter: document.getElementById('admin-default-filter').value,
-        allowGuestFilter: document.getElementById('admin-allow-guest-filter').checked ? 'true' : 'false'
+        allowGuestFilter: document.getElementById('admin-allow-guest-filter').checked ? 'true' : 'false',
+        updatedAt: String(syncedAt)
       };
 
       const btn = document.getElementById('btn-save-settings');
       btn.disabled = true;
       btn.innerHTML = '<span>Menyimpan...</span>';
 
-      STATE.settings = { ...STATE.settings, ...newSettings };
+      STATE.settings = { ...STATE.settings, ...newSettings, updatedAt: syncedAt };
+      markSettingsSynced(syncedAt);
       saveCachedAppData();
       applySettingsToUI();
 
       if (isGAS || (GAS_WEBAPP_URL && GAS_WEBAPP_URL.indexOf('http') === 0)) {
         try {
           await callBackend('saveAdminSettings', newSettings);
+          markSettingsSynced(syncedAt);
+          saveCachedAppData();
           showToast('Pengaturan berhasil disimpan & diterapkan!', 'success');
         } catch (err) {
           showToast('Gagal menyimpan ke server: ' + err.message, 'warning');
@@ -3020,14 +3138,16 @@
     }
 
     async function resetAdminSettingsToDefaultAction() {
-      const defaultPayload = { ...DEFAULT_APP_SETTINGS };
+      const syncedAt = Date.now();
+      const defaultPayload = { ...DEFAULT_APP_SETTINGS, updatedAt: String(syncedAt) };
       const confirmBtn = document.getElementById('btn-confirm-reset-settings');
       if (confirmBtn) {
         confirmBtn.disabled = true;
         confirmBtn.textContent = 'Mereset...';
       }
 
-      STATE.settings = { ...defaultPayload };
+      STATE.settings = { ...defaultPayload, updatedAt: syncedAt };
+      markSettingsSynced(syncedAt);
       saveCachedAppData();
       applySettingsToUI();
       toggleResetSettingsConfirm(false);
@@ -3035,6 +3155,8 @@
       if (isGAS || (GAS_WEBAPP_URL && GAS_WEBAPP_URL.indexOf('http') === 0)) {
         try {
           await callBackend('saveAdminSettings', defaultPayload);
+          markSettingsSynced(syncedAt);
+          saveCachedAppData();
           showToast('Semua setelan berhasil dikembalikan ke default!', 'success');
         } catch (err) {
           showToast('Gagal mereset setelan di server: ' + err.message, 'warning');
@@ -3074,8 +3196,11 @@
             btn.innerHTML = '<i data-lucide="image-plus" class="w-4 h-4"></i><span>Unggah & Pasang Background Tema</span>';
             lucide.createIcons();
             if (res && res.themeBgUrl) {
+              const syncedAt = Number(res.updatedAt) || Date.now();
               STATE.settings.themeBgUrl = res.themeBgUrl;
               STATE.settings.themeMode = 'custom-image';
+              STATE.settings.updatedAt = syncedAt;
+              markSettingsSynced(syncedAt);
               saveCachedAppData();
               fileInput.value = '';
               applySettingsToUI();
@@ -3091,8 +3216,12 @@
           btn.disabled = false;
           btn.innerHTML = '<i data-lucide="image-plus" class="w-4 h-4"></i><span>Unggah & Pasang Background Tema</span>';
           lucide.createIcons();
+          const syncedAt = Date.now();
           STATE.settings.themeBgUrl = base64;
           STATE.settings.themeMode = 'custom-image';
+          STATE.settings.updatedAt = syncedAt;
+          markSettingsSynced(syncedAt);
+          saveCachedAppData();
           fileInput.value = '';
           applySettingsToUI();
           showToast('Background tema diterapkan (Preview Lokal)', 'success');
@@ -3102,8 +3231,11 @@
     }
 
     async function removeThemeBackgroundAction() {
+      const syncedAt = Date.now();
       STATE.settings.themeBgUrl = '';
       STATE.settings.themeMode = 'light-vibrant';
+      STATE.settings.updatedAt = syncedAt;
+      markSettingsSynced(syncedAt);
       saveCachedAppData();
       applySettingsToUI();
 
