@@ -515,66 +515,66 @@
               <label class="block text-xs font-bold text-brand-muted mb-1">Judul Acara (Tampil di Beranda)</label>
               <input type="text" id="admin-event-title" class="w-full px-4 py-2.5 rounded-xl bg-brand-bg text-sm font-semibold">
             </div>
-            <div>
-              <label class="block text-xs font-bold text-brand-muted mb-1">Subjudul / Slogan Acara</label>
-              <input type="text" id="admin-event-sub" class="w-full px-4 py-2.5 rounded-xl bg-brand-bg text-sm font-semibold">
-            </div>
-            <div>
-              <label class="block text-xs font-bold text-brand-muted mb-1">Teks Watermark / Hashtag Bawah Bingkai</label>
-              <input type="text" id="admin-watermark" class="w-full px-4 py-2.5 rounded-xl bg-brand-bg text-sm font-semibold">
-            </div>
-
-            <!-- KUSTOMISASI WARNA & UKURAN TEKS (NAMA, UCAPAN, HASHTAG) -->
+            <!-- KUSTOMISASI WARNA, UKURAN & VISIBILITAS TEKS (NAMA, UCAPAN, HASHTAG) -->
             <div class="p-3.5 rounded-2xl bg-brand-bg border border-black/5 space-y-2.5">
               <div class="flex items-center justify-between gap-2">
                 <span class="text-xs font-extrabold text-brand-dark flex items-center gap-1.5">
                   <i data-lucide="type" class="w-3.5 h-3.5 text-brand-blue"></i>
-                  <span>Warna & Ukuran Teks pada Bingkai</span>
+                  <span>Tampil, Warna & Ukuran Teks Bingkai</span>
                 </span>
-                <span class="text-[10px] text-brand-muted font-semibold">Skala px</span>
+                <span class="text-[10px] text-brand-muted font-semibold">Preview & Cetak</span>
               </div>
 
               <!-- 1. Nama Tamu -->
-              <div class="grid grid-cols-12 items-center gap-2 bg-white px-2.5 py-2 rounded-xl border border-gray-200">
-                <span class="col-span-5 text-xs font-bold text-brand-dark truncate">Nama Tamu</span>
-                <div class="col-span-4 flex items-center gap-1.5">
+              <div class="grid grid-cols-12 items-center gap-1.5 bg-white px-2.5 py-2 rounded-xl border border-gray-200">
+                <label class="col-span-5 flex items-center gap-1.5 cursor-pointer min-w-0">
+                  <input type="checkbox" id="admin-show-name" checked class="w-3.5 h-3.5 accent-brand-blue rounded shrink-0">
+                  <span class="text-xs font-bold text-brand-dark truncate">Nama Tamu</span>
+                </label>
+                <div class="col-span-4 flex items-center gap-1">
                   <input type="color" id="admin-name-color" value="#FFFFFF" oninput="document.getElementById('admin-name-color-hex').textContent=this.value.toUpperCase()" class="w-6 h-6 rounded cursor-pointer border-0 bg-transparent p-0 shrink-0">
-                  <span id="admin-name-color-hex" class="text-[10px] font-mono text-brand-muted uppercase">#FFFFFF</span>
+                  <span id="admin-name-color-hex" class="text-[10px] font-mono text-brand-muted uppercase truncate">#FFFFFF</span>
                 </div>
                 <div class="col-span-3 flex items-center gap-1">
-                  <input type="number" id="admin-name-size" min="14" max="72" value="34" class="w-full px-1.5 py-1 rounded-lg bg-brand-bg text-xs font-bold text-center focus:outline-none focus:ring-2 focus:ring-brand-blue">
+                  <input type="number" id="admin-name-size" min="14" max="72" value="34" class="w-full px-1 py-1 rounded-lg bg-brand-bg text-xs font-bold text-center focus:outline-none focus:ring-2 focus:ring-brand-blue">
                   <span class="text-[10px] text-brand-muted font-bold">px</span>
                 </div>
               </div>
 
               <!-- 2. Ucapan -->
-              <div class="grid grid-cols-12 items-center gap-2 bg-white px-2.5 py-2 rounded-xl border border-gray-200">
-                <span class="col-span-5 text-xs font-bold text-brand-dark truncate">Teks Ucapan</span>
-                <div class="col-span-4 flex items-center gap-1.5">
+              <div class="grid grid-cols-12 items-center gap-1.5 bg-white px-2.5 py-2 rounded-xl border border-gray-200">
+                <label class="col-span-5 flex items-center gap-1.5 cursor-pointer min-w-0">
+                  <input type="checkbox" id="admin-show-greeting" checked class="w-3.5 h-3.5 accent-brand-blue rounded shrink-0">
+                  <span class="text-xs font-bold text-brand-dark truncate">Teks Ucapan</span>
+                </label>
+                <div class="col-span-4 flex items-center gap-1">
                   <input type="color" id="admin-greeting-color" value="#F4F4F0" oninput="document.getElementById('admin-greeting-color-hex').textContent=this.value.toUpperCase()" class="w-6 h-6 rounded cursor-pointer border-0 bg-transparent p-0 shrink-0">
-                  <span id="admin-greeting-color-hex" class="text-[10px] font-mono text-brand-muted uppercase">#F4F4F0</span>
+                  <span id="admin-greeting-color-hex" class="text-[10px] font-mono text-brand-muted uppercase truncate">#F4F4F0</span>
                 </div>
                 <div class="col-span-3 flex items-center gap-1">
-                  <input type="number" id="admin-greeting-size" min="12" max="56" value="22" class="w-full px-1.5 py-1 rounded-lg bg-brand-bg text-xs font-bold text-center focus:outline-none focus:ring-2 focus:ring-brand-blue">
+                  <input type="number" id="admin-greeting-size" min="12" max="56" value="22" class="w-full px-1 py-1 rounded-lg bg-brand-bg text-xs font-bold text-center focus:outline-none focus:ring-2 focus:ring-brand-blue">
                   <span class="text-[10px] text-brand-muted font-bold">px</span>
                 </div>
               </div>
 
               <!-- 3. Hashtag / Watermark -->
-              <div class="grid grid-cols-12 items-center gap-2 bg-white px-2.5 py-2 rounded-xl border border-gray-200">
-                <span class="col-span-5 text-xs font-bold text-brand-dark truncate">Hashtag</span>
-                <div class="col-span-4 flex items-center gap-1.5">
+              <div class="grid grid-cols-12 items-center gap-1.5 bg-white px-2.5 py-2 rounded-xl border border-gray-200">
+                <label class="col-span-5 flex items-center gap-1.5 cursor-pointer min-w-0">
+                  <input type="checkbox" id="admin-show-watermark" checked class="w-3.5 h-3.5 accent-brand-blue rounded shrink-0">
+                  <span class="text-xs font-bold text-brand-dark truncate">Hashtag</span>
+                </label>
+                <div class="col-span-4 flex items-center gap-1">
                   <input type="color" id="admin-watermark-color" value="#D2F855" oninput="document.getElementById('admin-watermark-color-hex').textContent=this.value.toUpperCase()" class="w-6 h-6 rounded cursor-pointer border-0 bg-transparent p-0 shrink-0">
-                  <span id="admin-watermark-color-hex" class="text-[10px] font-mono text-brand-muted uppercase">#D2F855</span>
+                  <span id="admin-watermark-color-hex" class="text-[10px] font-mono text-brand-muted uppercase truncate">#D2F855</span>
                 </div>
                 <div class="col-span-3 flex items-center gap-1">
-                  <input type="number" id="admin-watermark-size" min="12" max="56" value="22" class="w-full px-1.5 py-1 rounded-lg bg-brand-bg text-xs font-bold text-center focus:outline-none focus:ring-2 focus:ring-brand-blue">
+                  <input type="number" id="admin-watermark-size" min="12" max="56" value="22" class="w-full px-1 py-1 rounded-lg bg-brand-bg text-xs font-bold text-center focus:outline-none focus:ring-2 focus:ring-brand-blue">
                   <span class="text-[10px] text-brand-muted font-bold">px</span>
                 </div>
               </div>
 
               <p class="text-[10.5px] text-brand-muted leading-snug">
-                Catatan: Pada bingkai bawaan berlatar putih, warna terang otomatis disesuaikan agar tetap terbaca jelas jika belum diatur warna gelap.
+                Centang untuk menampilkan teks pada pratinjau bingkai dan hasil cetak; hilangkan centang untuk menyembunyikannya.
               </p>
             </div>
 
@@ -888,10 +888,13 @@
       frameLayoutSize: 'original',
       guestNameColor: '#FFFFFF',
       guestNameSize: '34',
+      showGuestName: 'true',
       guestGreetingColor: '#F4F4F0',
       guestGreetingSize: '22',
+      showGuestGreeting: 'true',
       watermarkColor: '#D2F855',
-      watermarkSize: '22'
+      watermarkSize: '22',
+      showWatermark: 'true'
     };
 
     const STATE = {
@@ -926,7 +929,7 @@
     };
 
     const isGAS = typeof google !== 'undefined' && google.script && google.script.run;
-    const GAS_WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbz_0AW7QnZfpmzt1OQuQ4Bfwlre74yofXn0XxAc8y_dPZ9wG9VCtdijwCdssr1AiQUK/exec';
+    const GAS_WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbyZwSG159HIdrORjo20XRRgXq9eNb-xiUDZsThi4TseiPi9JrMNNkNRHjnL4-MNM_b8/exec';
     const CACHE_STORAGE_KEY = 'snapvibe_io_cache_v3';
 
     async function callBackend(action, payload = {}) {
@@ -1174,6 +1177,11 @@
       };
     }
 
+    function isTextSettingEnabled(key) {
+      const val = STATE.settings[key];
+      return val !== 'false' && val !== false;
+    }
+
     function renderFrameSelectionGrid() {
       const grid = document.getElementById('frames-selection-grid');
       if (!grid) return;
@@ -1200,65 +1208,104 @@
         };
         const targetRatio = isStory916 ? '9 / 16' : (ratioMap[frame.type] || '1000 / 1500');
         const typo = getFrameTypographyPreviewStyles(!frame.imageUrl);
+        const showName = isTextSettingEnabled('showGuestName');
+        const showGreeting = isTextSettingEnabled('showGuestGreeting');
+        const showWatermark = isTextSettingEnabled('showWatermark');
 
         let frameVisual = '';
         if (frame.imageUrl) {
-          const greetingPreviewHtml = STATE.guest.greeting
+          const namePreviewHtml = showName
+            ? `<div style="font-size:${typo.namePx}px; color:${typo.nameColor}; text-shadow: 0 1px 4px rgba(0,0,0,0.85), 0 0 2px rgba(0,0,0,0.9);" class="font-extrabold tracking-tight truncate">${STATE.guest.name || 'NAMA TAMU'}</div>`
+            : '';
+          const greetingPreviewHtml = (showGreeting && STATE.guest.greeting)
             ? `<div style="font-size:${typo.greetPx}px; color:${typo.greetColor}; text-shadow: 0 1px 4px rgba(0,0,0,0.85), 0 0 2px rgba(0,0,0,0.9);" class="italic font-medium truncate">"${STATE.guest.greeting}"</div>`
             : '';
+          const watermarkPreviewHtml = (showWatermark && (STATE.settings.watermarkText || '#SnapVibeEvent2026'))
+            ? `<div style="font-size:${typo.waterPx}px; color:${typo.waterColor}; text-shadow: 0 1px 4px rgba(0,0,0,0.9), 0 0 2px rgba(0,0,0,0.95);" class="font-bold truncate">${STATE.settings.watermarkText || '#SnapVibeEvent2026'}</div>`
+            : '';
+          const hasAnyPreviewText = namePreviewHtml || greetingPreviewHtml || watermarkPreviewHtml;
+
           frameVisual = `
             <div style="aspect-ratio: ${targetRatio};" class="relative h-72 sm:h-80 w-auto max-w-full overflow-hidden shadow-lg bg-zinc-900 flex items-center justify-center">
               <img src="${frame.imageUrl}" alt="${frame.name}" onload="if(this.naturalWidth&&this.naturalHeight){this.style.aspectRatio=this.naturalWidth+' / '+this.naturalHeight;}" class="w-full h-full object-contain">
+              ${hasAnyPreviewText ? `
               <div class="pointer-events-none absolute inset-x-2 bottom-2.5 px-2 py-1 text-center">
-                <div style="font-size:${typo.namePx}px; color:${typo.nameColor}; text-shadow: 0 1px 4px rgba(0,0,0,0.85), 0 0 2px rgba(0,0,0,0.9);" class="font-extrabold tracking-tight truncate">${STATE.guest.name || 'NAMA TAMU'}</div>
+                ${namePreviewHtml}
                 ${greetingPreviewHtml}
-                <div style="font-size:${typo.waterPx}px; color:${typo.waterColor}; text-shadow: 0 1px 4px rgba(0,0,0,0.9), 0 0 2px rgba(0,0,0,0.95);" class="font-bold truncate">${STATE.settings.watermarkText || '#SnapVibeEvent2026'}</div>
-              </div>
+                ${watermarkPreviewHtml}
+              </div>` : ''}
             </div>
           `;
         } else if (frame.photoCount === 1) {
-          const greetingHtml = STATE.guest.greeting
+          const nameHtml = showName
+            ? `<div style="font-size:${typo.namePx}px; color:${typo.nameColor};" class="font-extrabold tracking-tight truncate">${STATE.guest.name || 'NAMA TAMU'}</div>`
+            : '';
+          const greetingHtml = (showGreeting && STATE.guest.greeting)
             ? `<div style="font-size:${typo.greetPx}px; color:${typo.greetColor};" class="italic font-medium truncate">"${STATE.guest.greeting}"</div>`
             : '';
+          const watermarkHtml = (showWatermark && (STATE.settings.watermarkText || '#SnapVibeEvent2026'))
+            ? `<div style="font-size:${typo.waterPx}px; color:${typo.waterColor};" class="font-bold truncate">${STATE.settings.watermarkText || '#SnapVibeEvent2026'}</div>`
+            : '';
+          const hasAnyText = nameHtml || greetingHtml || watermarkHtml;
+
           frameVisual = `
             <div style="aspect-ratio: ${targetRatio};" class="h-72 sm:h-80 w-auto max-w-full bg-white ${isStory916 ? 'px-2.5 pt-7 pb-4' : 'px-2.5 pt-6 pb-3'} shadow-lg border border-black/10 flex flex-col justify-between">
               <div class="flex-1 w-full bg-zinc-700/85"></div>
+              ${hasAnyText ? `
               <div class="pt-2 text-center space-y-0.5">
-                <div style="font-size:${typo.namePx}px; color:${typo.nameColor};" class="font-extrabold tracking-tight truncate">${STATE.guest.name || 'NAMA TAMU'}</div>
+                ${nameHtml}
                 ${greetingHtml}
-                <div style="font-size:${typo.waterPx}px; color:${typo.waterColor};" class="font-bold truncate">${STATE.settings.watermarkText || '#SnapVibeEvent2026'}</div>
-              </div>
+                ${watermarkHtml}
+              </div>` : ''}
             </div>
           `;
         } else if (frame.photoCount === 2) {
-          const greetingHtml = STATE.guest.greeting
+          const nameHtml = showName
+            ? `<div style="font-size:${typo.namePx}px; color:${typo.nameColor};" class="font-extrabold tracking-tight truncate">${STATE.guest.name || 'NAMA TAMU'}</div>`
+            : '';
+          const greetingHtml = (showGreeting && STATE.guest.greeting)
             ? `<div style="font-size:${typo.greetPx}px; color:${typo.greetColor};" class="italic font-medium truncate">"${STATE.guest.greeting}"</div>`
             : '';
+          const watermarkHtml = (showWatermark && (STATE.settings.watermarkText || '#SnapVibeEvent2026'))
+            ? `<div style="font-size:${typo.waterPx}px; color:${typo.waterColor};" class="font-bold truncate">${STATE.settings.watermarkText || '#SnapVibeEvent2026'}</div>`
+            : '';
+          const hasAnyText = nameHtml || greetingHtml || watermarkHtml;
+
           frameVisual = `
             <div style="aspect-ratio: ${targetRatio};" class="h-72 sm:h-80 w-auto max-w-full bg-white ${isStory916 ? 'px-2.5 pt-6 pb-3.5 gap-2' : 'px-3 pt-5 pb-3 gap-2'} shadow-lg border border-black/10 flex flex-col justify-between">
               <div class="flex-1 w-full bg-zinc-700/85"></div>
               <div class="flex-1 w-full bg-zinc-700/85"></div>
+              ${hasAnyText ? `
               <div class="text-center pt-1 space-y-0.5">
-                <div style="font-size:${typo.namePx}px; color:${typo.nameColor};" class="font-extrabold tracking-tight truncate">${STATE.guest.name || 'NAMA TAMU'}</div>
+                ${nameHtml}
                 ${greetingHtml}
-                <div style="font-size:${typo.waterPx}px; color:${typo.waterColor};" class="font-bold truncate">${STATE.settings.watermarkText || '#SnapVibeEvent2026'}</div>
-              </div>
+                ${watermarkHtml}
+              </div>` : ''}
             </div>
           `;
         } else {
-          const greetingHtml = STATE.guest.greeting
+          const nameHtml = showName
+            ? `<div style="font-size:${typo.namePx}px; color:${typo.nameColor};" class="font-extrabold tracking-tight truncate">${STATE.guest.name || 'NAMA TAMU'}</div>`
+            : '';
+          const greetingHtml = (showGreeting && STATE.guest.greeting)
             ? `<div style="font-size:${typo.greetPx}px; color:${typo.greetColor};" class="italic font-medium truncate">"${STATE.guest.greeting}"</div>`
             : '';
+          const watermarkHtml = (showWatermark && (STATE.settings.watermarkText || '#SnapVibeEvent2026'))
+            ? `<div style="font-size:${typo.waterPx}px; color:${typo.waterColor};" class="font-bold truncate">${STATE.settings.watermarkText || '#SnapVibeEvent2026'}</div>`
+            : '';
+          const hasAnyText = nameHtml || greetingHtml || watermarkHtml;
+
           frameVisual = `
             <div style="aspect-ratio: ${targetRatio};" class="h-72 sm:h-80 w-auto max-w-full bg-white ${isStory916 ? 'px-2.5 pt-5 pb-3 gap-1.5' : 'px-2.5 pt-5 pb-3 gap-2'} shadow-lg border border-black/10 flex flex-col justify-between">
               <div class="flex-1 w-full bg-zinc-700/85"></div>
               <div class="flex-1 w-full bg-zinc-700/85"></div>
               <div class="flex-1 w-full bg-zinc-700/85"></div>
+              ${hasAnyText ? `
               <div class="text-center pt-1 space-y-0.5">
-                <div style="font-size:${typo.namePx}px; color:${typo.nameColor};" class="font-extrabold tracking-tight truncate">${STATE.guest.name || 'NAMA TAMU'}</div>
+                ${nameHtml}
                 ${greetingHtml}
-                <div style="font-size:${typo.waterPx}px; color:${typo.waterColor};" class="font-bold truncate">${STATE.settings.watermarkText || '#SnapVibeEvent2026'}</div>
-              </div>
+                ${watermarkHtml}
+              </div>` : ''}
             </div>
           `;
         }
@@ -2712,13 +2759,14 @@
       const titleEl = document.getElementById('admin-event-title');
       if (!titleEl) return;
 
-      titleEl.value = s.eventTitle || '';
-      document.getElementById('admin-event-sub').value = s.eventSubtitle || '';
-      document.getElementById('admin-watermark').value = s.watermarkText || '';
-      document.getElementById('admin-default-filter').value = s.activeFilter || 'normal';
-      document.getElementById('admin-allow-guest-filter').checked = (s.allowGuestFilter === 'true' || s.allowGuestFilter === true);
+      // Isi nilai visibilitas, warna & ukuran teks
+      const showNameEl = document.getElementById('admin-show-name');
+      const showGreetEl = document.getElementById('admin-show-greeting');
+      const showWaterEl = document.getElementById('admin-show-watermark');
+      if (showNameEl) showNameEl.checked = isTextSettingEnabled('showGuestName');
+      if (showGreetEl) showGreetEl.checked = isTextSettingEnabled('showGuestGreeting');
+      if (showWaterEl) showWaterEl.checked = isTextSettingEnabled('showWatermark');
 
-      // Isi nilai warna & ukuran teks
       const nameColor = (s.guestNameColor || '#FFFFFF').toUpperCase();
       const greetColor = (s.guestGreetingColor || '#F4F4F0').toUpperCase();
       const waterColor = (s.watermarkColor || '#D2F855').toUpperCase();
@@ -2780,10 +2828,13 @@
         eventTitle: document.getElementById('admin-event-title').value.trim(),
         eventSubtitle: document.getElementById('admin-event-sub').value.trim(),
         watermarkText: document.getElementById('admin-watermark').value.trim(),
+        showGuestName: document.getElementById('admin-show-name').checked ? 'true' : 'false',
         guestNameColor: document.getElementById('admin-name-color').value.toUpperCase(),
         guestNameSize: String(nameSizeVal),
+        showGuestGreeting: document.getElementById('admin-show-greeting').checked ? 'true' : 'false',
         guestGreetingColor: document.getElementById('admin-greeting-color').value.toUpperCase(),
         guestGreetingSize: String(greetSizeVal),
+        showWatermark: document.getElementById('admin-show-watermark').checked ? 'true' : 'false',
         watermarkColor: document.getElementById('admin-watermark-color').value.toUpperCase(),
         watermarkSize: String(waterSizeVal),
         frameLayoutSize: selectedLayoutSize,
