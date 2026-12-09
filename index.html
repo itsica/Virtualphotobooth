@@ -222,7 +222,7 @@
               </div>
               <div class="min-w-0">
                 <p class="text-xs font-extrabold leading-snug">Mode Administrator</p>
-                <p class="text-[11px] text-brand-muted truncate">Atur tema, watermark, background & bingkai PNG</p>
+                <p class="text-[11px] text-brand-muted truncate">Atur tema, watermark, warna/ukuran teks & bingkai PNG</p>
               </div>
             </div>
             <div class="flex items-center gap-2 w-full sm:w-auto">
@@ -520,8 +520,62 @@
               <input type="text" id="admin-event-sub" class="w-full px-4 py-2.5 rounded-xl bg-brand-bg text-sm font-semibold">
             </div>
             <div>
-              <label class="block text-xs font-bold text-brand-muted mb-1">Teks Watermark Bawah Bingkai</label>
+              <label class="block text-xs font-bold text-brand-muted mb-1">Teks Watermark / Hashtag Bawah Bingkai</label>
               <input type="text" id="admin-watermark" class="w-full px-4 py-2.5 rounded-xl bg-brand-bg text-sm font-semibold">
+            </div>
+
+            <!-- KUSTOMISASI WARNA & UKURAN TEKS (NAMA, UCAPAN, HASHTAG) -->
+            <div class="p-3.5 rounded-2xl bg-brand-bg border border-black/5 space-y-2.5">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs font-extrabold text-brand-dark flex items-center gap-1.5">
+                  <i data-lucide="type" class="w-3.5 h-3.5 text-brand-blue"></i>
+                  <span>Warna & Ukuran Teks pada Bingkai</span>
+                </span>
+                <span class="text-[10px] text-brand-muted font-semibold">Skala px</span>
+              </div>
+
+              <!-- 1. Nama Tamu -->
+              <div class="grid grid-cols-12 items-center gap-2 bg-white px-2.5 py-2 rounded-xl border border-gray-200">
+                <span class="col-span-5 text-xs font-bold text-brand-dark truncate">Nama Tamu</span>
+                <div class="col-span-4 flex items-center gap-1.5">
+                  <input type="color" id="admin-name-color" value="#FFFFFF" oninput="document.getElementById('admin-name-color-hex').textContent=this.value.toUpperCase()" class="w-6 h-6 rounded cursor-pointer border-0 bg-transparent p-0 shrink-0">
+                  <span id="admin-name-color-hex" class="text-[10px] font-mono text-brand-muted uppercase">#FFFFFF</span>
+                </div>
+                <div class="col-span-3 flex items-center gap-1">
+                  <input type="number" id="admin-name-size" min="14" max="72" value="34" class="w-full px-1.5 py-1 rounded-lg bg-brand-bg text-xs font-bold text-center focus:outline-none focus:ring-2 focus:ring-brand-blue">
+                  <span class="text-[10px] text-brand-muted font-bold">px</span>
+                </div>
+              </div>
+
+              <!-- 2. Ucapan -->
+              <div class="grid grid-cols-12 items-center gap-2 bg-white px-2.5 py-2 rounded-xl border border-gray-200">
+                <span class="col-span-5 text-xs font-bold text-brand-dark truncate">Teks Ucapan</span>
+                <div class="col-span-4 flex items-center gap-1.5">
+                  <input type="color" id="admin-greeting-color" value="#F4F4F0" oninput="document.getElementById('admin-greeting-color-hex').textContent=this.value.toUpperCase()" class="w-6 h-6 rounded cursor-pointer border-0 bg-transparent p-0 shrink-0">
+                  <span id="admin-greeting-color-hex" class="text-[10px] font-mono text-brand-muted uppercase">#F4F4F0</span>
+                </div>
+                <div class="col-span-3 flex items-center gap-1">
+                  <input type="number" id="admin-greeting-size" min="12" max="56" value="22" class="w-full px-1.5 py-1 rounded-lg bg-brand-bg text-xs font-bold text-center focus:outline-none focus:ring-2 focus:ring-brand-blue">
+                  <span class="text-[10px] text-brand-muted font-bold">px</span>
+                </div>
+              </div>
+
+              <!-- 3. Hashtag / Watermark -->
+              <div class="grid grid-cols-12 items-center gap-2 bg-white px-2.5 py-2 rounded-xl border border-gray-200">
+                <span class="col-span-5 text-xs font-bold text-brand-dark truncate">Hashtag</span>
+                <div class="col-span-4 flex items-center gap-1.5">
+                  <input type="color" id="admin-watermark-color" value="#D2F855" oninput="document.getElementById('admin-watermark-color-hex').textContent=this.value.toUpperCase()" class="w-6 h-6 rounded cursor-pointer border-0 bg-transparent p-0 shrink-0">
+                  <span id="admin-watermark-color-hex" class="text-[10px] font-mono text-brand-muted uppercase">#D2F855</span>
+                </div>
+                <div class="col-span-3 flex items-center gap-1">
+                  <input type="number" id="admin-watermark-size" min="12" max="56" value="22" class="w-full px-1.5 py-1 rounded-lg bg-brand-bg text-xs font-bold text-center focus:outline-none focus:ring-2 focus:ring-brand-blue">
+                  <span class="text-[10px] text-brand-muted font-bold">px</span>
+                </div>
+              </div>
+
+              <p class="text-[10.5px] text-brand-muted leading-snug">
+                Catatan: Pada bingkai bawaan berlatar putih, warna terang otomatis disesuaikan agar tetap terbaca jelas jika belum diatur warna gelap.
+              </p>
             </div>
 
             <div>
@@ -771,7 +825,7 @@
 
         <div id="reset-settings-confirm-box" class="hidden rounded-2xl bg-red-50 border border-red-200 p-4 space-y-3">
           <p class="text-xs font-bold text-red-800 leading-snug">
-            Kembalikan semua pengaturan tampilan (judul, subjudul, watermark, tema, background, dan filter) ke setelan bawaan?
+            Kembalikan semua pengaturan tampilan (judul, subjudul, watermark, warna/ukuran teks, tema, background, dan filter) ke setelan bawaan?
           </p>
           <div class="flex items-center justify-end gap-2">
             <button type="button" onclick="toggleResetSettingsConfirm(false)" class="px-3.5 py-2 rounded-lg bg-white text-brand-dark text-xs font-bold border border-gray-200 hover:bg-gray-50">
@@ -831,7 +885,13 @@
       activeFilter: 'normal',
       allowGuestFilter: 'true',
       watermarkText: '#SnapVibeEvent2026',
-      frameLayoutSize: 'original'
+      frameLayoutSize: 'original',
+      guestNameColor: '#FFFFFF',
+      guestNameSize: '34',
+      guestGreetingColor: '#F4F4F0',
+      guestGreetingSize: '22',
+      watermarkColor: '#D2F855',
+      watermarkSize: '22'
     };
 
     const STATE = {
@@ -861,11 +921,12 @@
       customFrames: [],
       gallery: [],
       galleryRenderLimit: 24,
-      overlayCache: new Map()
+      overlayCache: new Map(),
+      detectedSlotsCache: new Map()
     };
 
     const isGAS = typeof google !== 'undefined' && google.script && google.script.run;
-    const GAS_WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbyQOeDw44wBahNhbVfZ2F_NVAGg3D_pZMOF9E-A-SyLoMDips-jMvDFWnfAgHPiFCyA/exec';
+    const GAS_WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbz_0AW7QnZfpmzt1OQuQ4Bfwlre74yofXn0XxAc8y_dPZ9wG9VCtdijwCdssr1AiQUK/exec';
     const CACHE_STORAGE_KEY = 'snapvibe_io_cache_v3';
 
     async function callBackend(action, payload = {}) {
@@ -993,6 +1054,7 @@
           if (Array.isArray(data.customFrames)) {
             STATE.customFrames = data.customFrames;
             STATE.overlayCache.clear();
+            STATE.detectedSlotsCache.clear();
           }
           if (Array.isArray(data.gallery)) {
             const pendingLocal = STATE.gallery.filter(g => g.isSyncing);
@@ -1076,6 +1138,42 @@
       }).filter(Boolean);
     }
 
+    /**
+     * Menghitung warna & skala font pratinjau agar sinkron dengan pengaturan admin
+     */
+    function getFrameTypographyPreviewStyles(isDefaultWhiteFrame) {
+      const s = STATE.settings;
+      const baseNamePx = Math.max(14, Math.min(72, Number(s.guestNameSize) || 34));
+      const baseGreetPx = Math.max(12, Math.min(56, Number(s.guestGreetingSize) || 22));
+      const baseWaterPx = Math.max(12, Math.min(56, Number(s.watermarkSize) || 22));
+
+      // Konversi proporsional dari kanvas 1000px ke ukuran kartu pratinjau (~220px)
+      const namePx = Math.max(8, Math.round(baseNamePx * 0.28));
+      const greetPx = Math.max(7, Math.round(baseGreetPx * 0.32));
+      const waterPx = Math.max(7, Math.round(baseWaterPx * 0.34));
+
+      const rawNameColor = (s.guestNameColor || '#FFFFFF').toUpperCase();
+      const rawGreetColor = (s.guestGreetingColor || '#F4F4F0').toUpperCase();
+      const rawWaterColor = (s.watermarkColor || '#D2F855').toUpperCase();
+
+      if (isDefaultWhiteFrame) {
+        // Jika bingkai default putih dan admin belum mengubah warna terang default, gunakan kontras gelap
+        const nameColor = (rawNameColor === '#FFFFFF') ? '#18191C' : rawNameColor;
+        const greetColor = (rawGreetColor === '#F4F4F0' || rawGreetColor === '#FFFFFF') ? '#4B5563' : rawGreetColor;
+        const waterColor = (rawWaterColor === '#D2F855' || rawWaterColor === '#FFFFFF') ? '#264EE4' : rawWaterColor;
+        return { namePx, greetPx, waterPx, nameColor, greetColor, waterColor };
+      }
+
+      return {
+        namePx,
+        greetPx,
+        waterPx,
+        nameColor: rawNameColor,
+        greetColor: rawGreetColor,
+        waterColor: rawWaterColor
+      };
+    }
+
     function renderFrameSelectionGrid() {
       const grid = document.getElementById('frames-selection-grid');
       if (!grid) return;
@@ -1101,54 +1199,55 @@
           strip: '600 / 1800'
         };
         const targetRatio = isStory916 ? '9 / 16' : (ratioMap[frame.type] || '1000 / 1500');
+        const typo = getFrameTypographyPreviewStyles(!frame.imageUrl);
 
         let frameVisual = '';
         if (frame.imageUrl) {
           const greetingPreviewHtml = STATE.guest.greeting
-            ? `<div class="text-[7.5px] italic font-medium text-white truncate" style="text-shadow: 0 1px 4px rgba(0,0,0,0.85), 0 0 2px rgba(0,0,0,0.9);">"${STATE.guest.greeting}"</div>`
+            ? `<div style="font-size:${typo.greetPx}px; color:${typo.greetColor}; text-shadow: 0 1px 4px rgba(0,0,0,0.85), 0 0 2px rgba(0,0,0,0.9);" class="italic font-medium truncate">"${STATE.guest.greeting}"</div>`
             : '';
           frameVisual = `
             <div style="aspect-ratio: ${targetRatio};" class="relative h-72 sm:h-80 w-auto max-w-full overflow-hidden shadow-lg bg-zinc-900 flex items-center justify-center">
               <img src="${frame.imageUrl}" alt="${frame.name}" onload="if(this.naturalWidth&&this.naturalHeight){this.style.aspectRatio=this.naturalWidth+' / '+this.naturalHeight;}" class="w-full h-full object-contain">
               <div class="pointer-events-none absolute inset-x-2 bottom-2.5 px-2 py-1 text-center">
-                <div class="text-[9.5px] font-extrabold tracking-tight text-white truncate" style="text-shadow: 0 1px 4px rgba(0,0,0,0.85), 0 0 2px rgba(0,0,0,0.9);">${STATE.guest.name || 'NAMA TAMU'}</div>
+                <div style="font-size:${typo.namePx}px; color:${typo.nameColor}; text-shadow: 0 1px 4px rgba(0,0,0,0.85), 0 0 2px rgba(0,0,0,0.9);" class="font-extrabold tracking-tight truncate">${STATE.guest.name || 'NAMA TAMU'}</div>
                 ${greetingPreviewHtml}
-                <div class="text-[7.5px] font-bold text-[#D2F855] truncate" style="text-shadow: 0 1px 4px rgba(0,0,0,0.9), 0 0 2px rgba(0,0,0,0.95);">${STATE.settings.watermarkText || '#SnapVibeEvent2026'}</div>
+                <div style="font-size:${typo.waterPx}px; color:${typo.waterColor}; text-shadow: 0 1px 4px rgba(0,0,0,0.9), 0 0 2px rgba(0,0,0,0.95);" class="font-bold truncate">${STATE.settings.watermarkText || '#SnapVibeEvent2026'}</div>
               </div>
             </div>
           `;
         } else if (frame.photoCount === 1) {
           const greetingHtml = STATE.guest.greeting
-            ? `<div class="text-[8.5px] italic font-medium text-gray-600 truncate">"${STATE.guest.greeting}"</div>`
+            ? `<div style="font-size:${typo.greetPx}px; color:${typo.greetColor};" class="italic font-medium truncate">"${STATE.guest.greeting}"</div>`
             : '';
           frameVisual = `
             <div style="aspect-ratio: ${targetRatio};" class="h-72 sm:h-80 w-auto max-w-full bg-white ${isStory916 ? 'px-2.5 pt-7 pb-4' : 'px-2.5 pt-6 pb-3'} shadow-lg border border-black/10 flex flex-col justify-between">
               <div class="flex-1 w-full bg-zinc-700/85"></div>
               <div class="pt-2 text-center space-y-0.5">
-                <div class="text-[11px] font-extrabold tracking-tight text-brand-dark truncate">${STATE.guest.name || 'NAMA TAMU'}</div>
+                <div style="font-size:${typo.namePx}px; color:${typo.nameColor};" class="font-extrabold tracking-tight truncate">${STATE.guest.name || 'NAMA TAMU'}</div>
                 ${greetingHtml}
-                <div class="text-[8.5px] font-bold text-brand-blue truncate">${STATE.settings.watermarkText || '#SnapVibeEvent2026'}</div>
+                <div style="font-size:${typo.waterPx}px; color:${typo.waterColor};" class="font-bold truncate">${STATE.settings.watermarkText || '#SnapVibeEvent2026'}</div>
               </div>
             </div>
           `;
         } else if (frame.photoCount === 2) {
           const greetingHtml = STATE.guest.greeting
-            ? `<div class="text-[7.5px] italic font-medium text-gray-600 truncate">"${STATE.guest.greeting}"</div>`
+            ? `<div style="font-size:${typo.greetPx}px; color:${typo.greetColor};" class="italic font-medium truncate">"${STATE.guest.greeting}"</div>`
             : '';
           frameVisual = `
             <div style="aspect-ratio: ${targetRatio};" class="h-72 sm:h-80 w-auto max-w-full bg-white ${isStory916 ? 'px-2.5 pt-6 pb-3.5 gap-2' : 'px-3 pt-5 pb-3 gap-2'} shadow-lg border border-black/10 flex flex-col justify-between">
               <div class="flex-1 w-full bg-zinc-700/85"></div>
               <div class="flex-1 w-full bg-zinc-700/85"></div>
               <div class="text-center pt-1 space-y-0.5">
-                <div class="text-[9.5px] font-extrabold tracking-tight text-brand-dark truncate">${STATE.guest.name || 'NAMA TAMU'}</div>
+                <div style="font-size:${typo.namePx}px; color:${typo.nameColor};" class="font-extrabold tracking-tight truncate">${STATE.guest.name || 'NAMA TAMU'}</div>
                 ${greetingHtml}
-                <div class="text-[8px] font-bold text-brand-blue truncate">${STATE.settings.watermarkText || '#SnapVibeEvent2026'}</div>
+                <div style="font-size:${typo.waterPx}px; color:${typo.waterColor};" class="font-bold truncate">${STATE.settings.watermarkText || '#SnapVibeEvent2026'}</div>
               </div>
             </div>
           `;
         } else {
           const greetingHtml = STATE.guest.greeting
-            ? `<div class="text-[7px] italic font-medium text-gray-600 truncate">"${STATE.guest.greeting}"</div>`
+            ? `<div style="font-size:${typo.greetPx}px; color:${typo.greetColor};" class="italic font-medium truncate">"${STATE.guest.greeting}"</div>`
             : '';
           frameVisual = `
             <div style="aspect-ratio: ${targetRatio};" class="h-72 sm:h-80 w-auto max-w-full bg-white ${isStory916 ? 'px-2.5 pt-5 pb-3 gap-1.5' : 'px-2.5 pt-5 pb-3 gap-2'} shadow-lg border border-black/10 flex flex-col justify-between">
@@ -1156,9 +1255,9 @@
               <div class="flex-1 w-full bg-zinc-700/85"></div>
               <div class="flex-1 w-full bg-zinc-700/85"></div>
               <div class="text-center pt-1 space-y-0.5">
-                <div class="text-[9px] font-extrabold tracking-tight text-brand-dark truncate">${STATE.guest.name || 'NAMA TAMU'}</div>
+                <div style="font-size:${typo.namePx}px; color:${typo.nameColor};" class="font-extrabold tracking-tight truncate">${STATE.guest.name || 'NAMA TAMU'}</div>
                 ${greetingHtml}
-                <div class="text-[7.5px] font-bold text-brand-blue truncate">${STATE.settings.watermarkText || '#SnapVibeEvent2026'}</div>
+                <div style="font-size:${typo.waterPx}px; color:${typo.waterColor};" class="font-bold truncate">${STATE.settings.watermarkText || '#SnapVibeEvent2026'}</div>
               </div>
             </div>
           `;
@@ -1302,6 +1401,13 @@
 
       STATE.guest.capturedPhotos = [];
       STATE.camera.useNativeFallback = false;
+
+      if (frame.imageUrl) {
+        try {
+          const rawOverlay = await loadImage(frame.imageUrl, true);
+          prepareOverlayForCanvas(rawOverlay);
+        } catch (err) {}
+      }
 
       const badgeEl = document.getElementById('camera-frame-badge');
       if (badgeEl) badgeEl.textContent = `${frame.name} • ${frame.photoCount} Foto`;
@@ -1570,6 +1676,18 @@
 
     function getSlotAspectRatio(frame) {
       if (!frame) return 4 / 3;
+
+      if (frame.imageUrl && STATE.detectedSlotsCache.has(frame.imageUrl)) {
+        const detected = STATE.detectedSlotsCache.get(frame.imageUrl);
+        if (detected && detected.length > 0) {
+          const currentIdx = Math.min(STATE.guest.capturedPhotos.length, detected.length - 1);
+          const targetSlot = detected[currentIdx];
+          if (targetSlot && targetSlot.w > 0 && targetSlot.h > 0) {
+            return targetSlot.w / targetSlot.h;
+          }
+        }
+      }
+
       const isStory916 = STATE.settings.frameLayoutSize === 'story-9-16';
       const count = frame.type === 'polaroid' ? 1 : (frame.type === '4r' ? 2 : (frame.photoCount || 3));
 
@@ -1760,74 +1878,113 @@
     }
 
     /**
-     * Menggambar teks Nama Tamu, Ucapan, dan Hashtag/Watermark secara transparan
-     * pada area bawah kanvas tanpa kotak latar putih.
+     * Mendeteksi kotak green screen / area transparan pada bingkai PNG secara otomatis
+     * menggunakan Connected-Component Labeling (BFS) untuk mendapatkan koordinat relatif (x, y, w, h).
      */
-    function drawGuestCaptionAndWatermark(ctx, width, height, padX, photoBottomY, safeBottomLimit) {
-      const footerAreaHeight = Math.max(96, safeBottomLimit - photoBottomY);
-      const maxTextW = Math.max(120, width - padX * 2);
-      const scaleFactor = width / 1000;
+    function detectGreenScreenSlots(imgData, w, h, expectedCount = 1) {
+      const data = imgData.data;
+      const total = w * h;
+      const mask = new Uint8Array(total);
+      let greenCount = 0;
+      let transparentCount = 0;
 
-      const guestName = (STATE.guest.name || '').trim();
-      const guestGreeting = (STATE.guest.greeting || '').trim();
-      const watermark = (STATE.settings.watermarkText || '').trim();
+      for (let i = 0; i < total; i++) {
+        const idx = i * 4;
+        const r = data[idx];
+        const g = data[idx + 1];
+        const b = data[idx + 2];
+        const a = data[idx + 3];
 
-      if (!guestName && !guestGreeting && !watermark) return;
-
-      const nameFontSize = Math.max(20, Math.round(34 * scaleFactor));
-      const greetFontSize = Math.max(15, Math.round(22 * scaleFactor));
-      const waterFontSize = Math.max(15, Math.round(22 * scaleFactor));
-
-      const hasName = Boolean(guestName);
-      const hasGreeting = Boolean(guestGreeting);
-      const hasWatermark = Boolean(watermark);
-
-      const lineCountEstimate = (hasName ? 1 : 0) + (hasGreeting ? 1.5 : 0) + (hasWatermark ? 1 : 0);
-      const blockHeight = Math.max(64, Math.round(lineCountEstimate * (nameFontSize * 0.95) + 24));
-      const plateTop = Math.max(
-        photoBottomY + 8,
-        Math.min(safeBottomLimit - blockHeight, photoBottomY + Math.round((footerAreaHeight - blockHeight) / 2))
-      );
-      const plateHeight = Math.max(56, Math.min(blockHeight, safeBottomLimit - plateTop));
-
-      ctx.save();
-      ctx.textAlign = 'center';
-      ctx.shadowColor = 'rgba(0, 0, 0, 0.78)';
-      ctx.shadowBlur = Math.max(4, Math.round(8 * scaleFactor));
-      ctx.shadowOffsetX = 0;
-      ctx.shadowOffsetY = Math.max(1, Math.round(2 * scaleFactor));
-
-      let cursorY = plateTop + Math.round(nameFontSize * 0.92) + 4;
-      const textBottomLimit = plateTop + plateHeight - 4;
-
-      if (hasName) {
-        ctx.fillStyle = '#FFFFFF';
-        ctx.font = `800 ${nameFontSize}px "Plus Jakarta Sans", sans-serif`;
-        cursorY = drawWrappedCenteredText(ctx, guestName, width / 2, cursorY, maxTextW - 16, nameFontSize + 5, 1);
+        if (a < 30) {
+          transparentCount++;
+        } else if (a > 150 && g > 105 && (g - Math.max(r, b)) > 36) {
+          mask[i] = 1;
+          greenCount++;
+        }
       }
 
-      if (hasGreeting && cursorY < textBottomLimit) {
-        cursorY += 2;
-        ctx.fillStyle = '#F4F4F0';
-        ctx.font = `italic 600 ${greetFontSize}px "Plus Jakarta Sans", sans-serif`;
-        cursorY = drawWrappedCenteredText(ctx, `"${guestGreeting}"`, width / 2, cursorY, maxTextW - 16, greetFontSize + 5, 1);
+      // Jika bingkai memakai transparansi alpha dan tidak memakai green screen
+      if (greenCount / total < 0.02 && transparentCount / total > 0.04) {
+        for (let i = 0; i < total; i++) {
+          if (data[i * 4 + 3] < 30) mask[i] = 1;
+        }
       }
 
-      if (hasWatermark) {
-        cursorY += 2;
-        const clampedWatermarkY = Math.min(cursorY, textBottomLimit);
-        ctx.fillStyle = '#D2F855';
-        ctx.font = `700 ${waterFontSize}px "Plus Jakarta Sans", sans-serif`;
-        drawWrappedCenteredText(ctx, watermark, width / 2, clampedWatermarkY, maxTextW - 16, waterFontSize + 4, 1);
+      const visited = new Uint8Array(total);
+      const boxes = [];
+      const queue = new Int32Array(total);
+      const minArea = total * 0.015;
+
+      for (let y = 0; y < h; y++) {
+        for (let x = 0; x < w; x++) {
+          const startIdx = y * w + x;
+          if (mask[startIdx] === 1 && visited[startIdx] === 0) {
+            let head = 0;
+            let tail = 0;
+            queue[tail++] = startIdx;
+            visited[startIdx] = 1;
+
+            let minX = x, maxX = x, minY = y, maxY = y;
+            let area = 0;
+
+            while (head < tail) {
+              const curr = queue[head++];
+              const cx = curr % w;
+              const cy = (curr - cx) / w;
+              area++;
+
+              if (cx < minX) minX = cx;
+              if (cx > maxX) maxX = cx;
+              if (cy < minY) minY = cy;
+              if (cy > maxY) maxY = cy;
+
+              if (cx > 0 && mask[curr - 1] === 1 && visited[curr - 1] === 0) {
+                visited[curr - 1] = 1;
+                queue[tail++] = curr - 1;
+              }
+              if (cx < w - 1 && mask[curr + 1] === 1 && visited[curr + 1] === 0) {
+                visited[curr + 1] = 1;
+                queue[tail++] = curr + 1;
+              }
+              if (cy > 0 && mask[curr - w] === 1 && visited[curr - w] === 0) {
+                visited[curr - w] = 1;
+                queue[tail++] = curr - w;
+              }
+              if (cy < h - 1 && mask[curr + w] === 1 && visited[curr + w] === 0) {
+                visited[curr + w] = 1;
+                queue[tail++] = curr + w;
+              }
+            }
+
+            if (area >= minArea) {
+              // Sedikit bleed (0.4%) agar tepi foto masuk rapi di bawah bingkai tanpa celah tipis
+              const bleedX = w * 0.004;
+              const bleedY = h * 0.004;
+              const rx = Math.max(0, (minX - bleedX) / w);
+              const ry = Math.max(0, (minY - bleedY) / h);
+              const rw = Math.min(1 - rx, (maxX - minX + 1 + bleedX * 2) / w);
+              const rh = Math.min(1 - ry, (maxY - minY + 1 + bleedY * 2) / h);
+              boxes.push({ x: rx, y: ry, w: rw, h: rh, area });
+            }
+          }
+        }
       }
 
-      ctx.restore();
+      if (boxes.length === 0) return null;
+
+      // Urutkan dari atas ke bawah, lalu kiri ke kanan
+      boxes.sort((a, b) => {
+        if (Math.abs(a.y - b.y) > 0.05) return a.y - b.y;
+        return a.x - b.x;
+      });
+
+      return boxes.slice(0, expectedCount);
     }
 
     /**
      * Memproses gambar overlay PNG:
-     * Jika bingkai memiliki kotak hijau solid (green screen template) dan transparansinya minim,
-     * piksel hijau dominan diubah menjadi transparan sehingga foto di baliknya tampil.
+     * Mendeteksi koordinat kotak green screen secara otomatis dan menghapus warna hijau
+     * menjadi transparan agar foto tamu masuk tepat di posisi green screen.
      */
     function prepareOverlayForCanvas(rawImg) {
       if (!rawImg || !rawImg.naturalWidth || !rawImg.naturalHeight) return rawImg;
@@ -1852,6 +2009,14 @@
         const imgData = wCtx.getImageData(0, 0, w, h);
         const data = imgData.data;
 
+        const expectedCount = STATE.guest.selectedFrame
+          ? (Number(STATE.guest.selectedFrame.photoCount) || 3)
+          : 3;
+        const detectedBoxes = detectGreenScreenSlots(imgData, w, h, expectedCount);
+        if (detectedBoxes && detectedBoxes.length > 0) {
+          STATE.detectedSlotsCache.set(cacheKey, detectedBoxes);
+        }
+
         let transparentPixels = 0;
         let greenCandidates = 0;
         const totalPixels = w * h;
@@ -1865,8 +2030,7 @@
           if (a < 30) {
             transparentPixels++;
           }
-          // Deteksi warna hijau solid / green screen (G dominan tinggi dibanding R dan B)
-          if (a > 150 && g > 110 && (g - r) > 45 && (g - b) > 35) {
+          if (a > 150 && g > 105 && (g - Math.max(r, b)) > 36) {
             greenCandidates++;
           }
         }
@@ -1874,8 +2038,7 @@
         const transparentRatio = transparentPixels / totalPixels;
         const greenRatio = greenCandidates / totalPixels;
 
-        // Terapkan chroma key hijau jika area transparan sangat sedikit (< 3%) namun area hijau cukup luas (> 5%)
-        if (transparentRatio < 0.03 && greenRatio > 0.05) {
+        if (transparentRatio < 0.03 && greenRatio > 0.02) {
           for (let i = 0; i < data.length; i += 4) {
             const r = data[i];
             const g = data[i + 1];
@@ -1886,7 +2049,6 @@
               if (diffRB > 65) {
                 data[i + 3] = 0;
               } else {
-                // Feathering halus di tepi kotak hijau agar tidak ada garis kasar
                 const factor = Math.max(0, Math.min(1, (65 - diffRB) / 33));
                 data[i + 3] = Math.round(data[i + 3] * factor);
               }
@@ -2020,20 +2182,35 @@
       const availablePhotoH = Math.max(240, height - topPad - bottomReserve - gapY * (count - 1));
       const slotH = Math.floor(availablePhotoH / count);
 
-      const slots = [];
-      for (let i = 0; i < count; i++) {
-        slots.push({
-          x: padX,
-          y: topPad + i * (slotH + gapY),
-          w: slotW,
-          h: slotH
-        });
+      let slots = [];
+      const detectedBoxes = (frame.imageUrl && STATE.detectedSlotsCache.has(frame.imageUrl))
+        ? STATE.detectedSlotsCache.get(frame.imageUrl)
+        : null;
+
+      if (detectedBoxes && detectedBoxes.length > 0) {
+        for (let i = 0; i < count; i++) {
+          const box = detectedBoxes[Math.min(i, detectedBoxes.length - 1)];
+          slots.push({
+            x: Math.round(box.x * width),
+            y: Math.round(box.y * height),
+            w: Math.round(box.w * width),
+            h: Math.round(box.h * height)
+          });
+        }
+      } else {
+        for (let i = 0; i < count; i++) {
+          slots.push({
+            x: padX,
+            y: topPad + i * (slotH + gapY),
+            w: slotW,
+            h: slotH
+          });
+        }
       }
 
-      const lastSlot = slots[slots.length - 1];
-      const photoBottomY = lastSlot ? (lastSlot.y + lastSlot.h) : (height - bottomReserve);
+      const maxSlotBottom = slots.reduce((maxY, s) => Math.max(maxY, s.y + s.h), 0);
+      const photoBottomY = maxSlotBottom > 0 ? maxSlotBottom : (height - bottomReserve);
       const safeBottomLimit = height - Math.round(height * 0.022);
-      const footerAreaHeight = Math.max(90, safeBottomLimit - photoBottomY);
 
       canvas.width = width;
       canvas.height = height;
@@ -2052,7 +2229,7 @@
         ctx.drawImage(overlayDrawable, 0, 0, width, height);
       }
 
-      drawGuestCaptionAndWatermark(ctx, width, height, padX, photoBottomY, safeBottomLimit);
+      drawGuestCaptionAndWatermark(ctx, width, height, padX, photoBottomY, safeBottomLimit, !overlayDrawable);
 
       const finalDataUrl = canvas.toDataURL('image/jpeg', 0.92);
       const safeFileName = `SnapVibe_${(STATE.guest.name || 'Tamu').replace(/[^a-zA-Z0-9_-]/g, '_')}_${Date.now()}.jpg`;
@@ -2541,6 +2718,32 @@
       document.getElementById('admin-default-filter').value = s.activeFilter || 'normal';
       document.getElementById('admin-allow-guest-filter').checked = (s.allowGuestFilter === 'true' || s.allowGuestFilter === true);
 
+      // Isi nilai warna & ukuran teks
+      const nameColor = (s.guestNameColor || '#FFFFFF').toUpperCase();
+      const greetColor = (s.guestGreetingColor || '#F4F4F0').toUpperCase();
+      const waterColor = (s.watermarkColor || '#D2F855').toUpperCase();
+
+      const nameColorEl = document.getElementById('admin-name-color');
+      const nameHexEl = document.getElementById('admin-name-color-hex');
+      const nameSizeEl = document.getElementById('admin-name-size');
+      if (nameColorEl) nameColorEl.value = nameColor;
+      if (nameHexEl) nameHexEl.textContent = nameColor;
+      if (nameSizeEl) nameSizeEl.value = s.guestNameSize || '34';
+
+      const greetColorEl = document.getElementById('admin-greeting-color');
+      const greetHexEl = document.getElementById('admin-greeting-color-hex');
+      const greetSizeEl = document.getElementById('admin-greeting-size');
+      if (greetColorEl) greetColorEl.value = greetColor;
+      if (greetHexEl) greetHexEl.textContent = greetColor;
+      if (greetSizeEl) greetSizeEl.value = s.guestGreetingSize || '22';
+
+      const waterColorEl = document.getElementById('admin-watermark-color');
+      const waterHexEl = document.getElementById('admin-watermark-color-hex');
+      const waterSizeEl = document.getElementById('admin-watermark-size');
+      if (waterColorEl) waterColorEl.value = waterColor;
+      if (waterHexEl) waterHexEl.textContent = waterColor;
+      if (waterSizeEl) waterSizeEl.value = s.watermarkSize || '22';
+
       const radios = document.querySelectorAll('input[name="admin-theme"]');
       radios.forEach(r => { r.checked = (r.value === s.themeMode); });
 
@@ -2568,10 +2771,21 @@
       const selectedTheme = checkedRadio ? checkedRadio.value : (STATE.settings.themeBgUrl ? 'custom-image' : 'light-vibrant');
       const checkedLayoutRadio = document.querySelector('input[name="admin-frame-layout-size"]:checked');
       const selectedLayoutSize = checkedLayoutRadio ? checkedLayoutRadio.value : (STATE.settings.frameLayoutSize || 'original');
+
+      const nameSizeVal = Math.max(14, Math.min(72, Number(document.getElementById('admin-name-size').value) || 34));
+      const greetSizeVal = Math.max(12, Math.min(56, Number(document.getElementById('admin-greeting-size').value) || 22));
+      const waterSizeVal = Math.max(12, Math.min(56, Number(document.getElementById('admin-watermark-size').value) || 22));
+
       const newSettings = {
         eventTitle: document.getElementById('admin-event-title').value.trim(),
         eventSubtitle: document.getElementById('admin-event-sub').value.trim(),
         watermarkText: document.getElementById('admin-watermark').value.trim(),
+        guestNameColor: document.getElementById('admin-name-color').value.toUpperCase(),
+        guestNameSize: String(nameSizeVal),
+        guestGreetingColor: document.getElementById('admin-greeting-color').value.toUpperCase(),
+        guestGreetingSize: String(greetSizeVal),
+        watermarkColor: document.getElementById('admin-watermark-color').value.toUpperCase(),
+        watermarkSize: String(waterSizeVal),
         frameLayoutSize: selectedLayoutSize,
         themeMode: selectedTheme,
         activeFilter: document.getElementById('admin-default-filter').value,
@@ -2765,6 +2979,7 @@
               );
               STATE.customFrames.push(res.frame);
               STATE.overlayCache.clear();
+              STATE.detectedSlotsCache.clear();
               STATE.guest.selectedFrame = res.frame;
               saveCachedAppData();
               applySettingsToUI();
@@ -2794,6 +3009,7 @@
           );
           STATE.customFrames.push(newFrameObj);
           STATE.overlayCache.clear();
+          STATE.detectedSlotsCache.clear();
           STATE.guest.selectedFrame = newFrameObj;
           applySettingsToUI();
           if (nameInput) nameInput.value = '';
@@ -2850,6 +3066,7 @@
         f => !(String(f.type || '').toLowerCase() === slotType || Number(f.photoCount) === photoCount)
       );
       STATE.overlayCache.clear();
+      STATE.detectedSlotsCache.clear();
       if (
         STATE.guest.selectedFrame &&
         (String(STATE.guest.selectedFrame.type || '').toLowerCase() === slotType ||
