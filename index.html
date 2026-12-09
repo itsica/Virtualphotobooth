@@ -515,6 +515,14 @@
               <label class="block text-xs font-bold text-brand-muted mb-1">Judul Acara (Tampil di Beranda)</label>
               <input type="text" id="admin-event-title" class="w-full px-4 py-2.5 rounded-xl bg-brand-bg text-sm font-semibold">
             </div>
+            <div>
+              <label class="block text-xs font-bold text-brand-muted mb-1">Subjudul / Slogan Acara</label>
+              <input type="text" id="admin-event-sub" class="w-full px-4 py-2.5 rounded-xl bg-brand-bg text-sm font-semibold">
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-brand-muted mb-1">Teks Watermark / Hashtag Bingkai</label>
+              <input type="text" id="admin-watermark" class="w-full px-4 py-2.5 rounded-xl bg-brand-bg text-sm font-semibold">
+            </div>
             <!-- KUSTOMISASI WARNA, UKURAN & VISIBILITAS TEKS (NAMA, UCAPAN, HASHTAG) -->
             <div class="p-3.5 rounded-2xl bg-brand-bg border border-black/5 space-y-2.5">
               <div class="flex items-center justify-between gap-2">
@@ -929,7 +937,7 @@
     };
 
     const isGAS = typeof google !== 'undefined' && google.script && google.script.run;
-    const GAS_WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbyZwSG159HIdrORjo20XRRgXq9eNb-xiUDZsThi4TseiPi9JrMNNkNRHjnL4-MNM_b8/exec';
+    const GAS_WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbyD6kY4dE2VpjFlxpEu5ZWo61DkItFH5h4lWfcGN4EjdFdoo31OkZRzkySJ9YLIoN9i/exec';
     const CACHE_STORAGE_KEY = 'snapvibe_io_cache_v3';
 
     async function callBackend(action, payload = {}) {
@@ -2758,6 +2766,12 @@
       const s = STATE.settings;
       const titleEl = document.getElementById('admin-event-title');
       if (!titleEl) return;
+
+      titleEl.value = s.eventTitle || '';
+      const subEl = document.getElementById('admin-event-sub');
+      const watermarkEl = document.getElementById('admin-watermark');
+      if (subEl) subEl.value = s.eventSubtitle || '';
+      if (watermarkEl) watermarkEl.value = s.watermarkText || '';
 
       // Isi nilai visibilitas, warna & ukuran teks
       const showNameEl = document.getElementById('admin-show-name');
