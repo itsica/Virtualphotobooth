@@ -110,6 +110,32 @@
       color: rgba(255, 255, 255, 0.65);
     }
 
+    /* Penyesuaian kontras otomatis untuk teks di halaman pemilihan bingkai transparan */
+    body.theme-royal-blue #frame-carousel-stage,
+    body.theme-dark-studio #frame-carousel-stage,
+    body.theme-custom-image #frame-carousel-stage {
+      color: #FFFFFF;
+    }
+
+    body.theme-royal-blue #frame-carousel-stage .frame-caption-label,
+    body.theme-dark-studio #frame-carousel-stage .frame-caption-label,
+    body.theme-custom-image #frame-carousel-stage .frame-caption-label {
+      color: #FFFFFF;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.55);
+    }
+
+    body.theme-royal-blue .frame-dot-btn,
+    body.theme-dark-studio .frame-dot-btn,
+    body.theme-custom-image .frame-dot-btn {
+      background: rgba(255, 255, 255, 0.35);
+    }
+
+    body.theme-royal-blue .frame-dot-btn.is-active,
+    body.theme-dark-studio .frame-dot-btn.is-active,
+    body.theme-custom-image .frame-dot-btn.is-active {
+      background: #D2F855;
+    }
+
     .filter-normal { filter: none; }
     .filter-bw { filter: grayscale(100%) contrast(120%); }
     .filter-classic { filter: sepia(45%) contrast(105%) brightness(102%) saturate(85%); }
@@ -344,7 +370,7 @@
           </div>
         </div>
 
-        <div class="rounded-[28px] bg-white/95 backdrop-blur-sm text-brand-dark p-5 sm:p-7 shadow-soft space-y-3">
+        <div id="frame-carousel-stage" class="bg-transparent py-2 sm:py-3 space-y-2">
           <div id="frames-selection-grid" class="frame-carousel-track" onscroll="handleFrameTrackScroll()"></div>
           <div id="frame-carousel-dots" class="frame-dots-row"></div>
         </div>
@@ -982,7 +1008,7 @@
     };
 
     const isGAS = typeof google !== 'undefined' && google.script && google.script.run;
-    const GAS_WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbzG1SbheGsFxojrQNtbI7zBQYUjSlcIa35Yia5BZmHLyvM31kgA3PLBCFT1EMkq_r_N/exec';
+    const GAS_WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbz3aqPr2YNAsIJaIWOZWxXy4LJkKAhHjI4n-YxjPZI4_pVhDbaaXxkqAAqw190AlI9F/exec';
     const CACHE_STORAGE_KEY = 'snapvibe_io_cache_v3';
     const SETTINGS_SYNC_META_KEY = 'snapvibe_last_settings_sync_v1';
 
@@ -1449,7 +1475,7 @@
         return `
           <div data-frame-id="${frame.id}" data-frame-index="${index}" onclick="selectFrame('${frame.id}', this)" class="frame-carousel-card cursor-pointer px-2 py-2 flex flex-col items-center justify-center gap-3 select-none">
             ${frameVisual}
-            <p class="text-xs sm:text-sm font-extrabold tracking-[0.14em] uppercase text-brand-dark text-center leading-snug">
+            <p class="frame-caption-label text-xs sm:text-sm font-extrabold tracking-[0.14em] uppercase text-brand-dark text-center leading-snug">
               ${captionUpper}
             </p>
           </div>
@@ -1658,12 +1684,18 @@
         ? {
             video: {
               facingMode: { ideal: STATE.camera.facingMode },
-              width: { ideal: 1280 },
-              height: { ideal: 720 }
+              width: { ideal: 3840, min: 1280 },
+              height: { ideal: 2160, min: 720 }
             },
             audio: false
           }
-        : { video: true, audio: false };
+        : {
+            video: {
+              width: { ideal: 3840, min: 1280 },
+              height: { ideal: 2160, min: 720 }
+            },
+            audio: false
+          };
 
       let stream;
       try {
@@ -1748,15 +1780,18 @@
           const slotAspect = getSlotAspectRatio(frame);
 
           const tempCanvas = document.createElement('canvas');
-          const baseSize = 1100;
-          if (slotAspect >= 1) {
-            tempCanvas.width = baseSize;
-            tempCanvas.height = Math.round(baseSize / slotAspect);
+          const natW = img.naturalWidth || img.width || 1920;
+          const natH = img.naturalHeight || img.height || 1080;
+          if (natW / natH >= slotAspect) {
+            tempCanvas.height = Math.min(3200, Math.max(1440, natH));
+            tempCanvas.width = Math.round(tempCanvas.height * slotAspect);
           } else {
-            tempCanvas.width = Math.round(baseSize * slotAspect);
-            tempCanvas.height = baseSize;
+            tempCanvas.width = Math.min(3200, Math.max(1440, natW));
+            tempCanvas.height = Math.round(tempCanvas.width / slotAspect);
           }
           const ctx = tempCanvas.getContext('2d');
+          ctx.imageSmoothingEnabled = true;
+          ctx.imageSmoothingQuality = 'high';
 
           const filterMap = {
             normal: 'none',
@@ -1770,10 +1805,10 @@
             ctx.translate(tempCanvas.width, 0);
             ctx.scale(-1, 1);
           }
-          drawCropToFrameSlot(ctx, img, 0, 0, tempCanvas.width, tempCanvas.height);
+          drawCoverImage(ctx, img, 0, 0, tempCanvas.width, tempCanvas.height);
 
           triggerScreenFlashPreview();
-          STATE.guest.capturedPhotos.push(tempCanvas.toDataURL('image/jpeg', 0.92));
+          STATE.guest.capturedPhotos.push(tempCanvas.toDataURL('image/jpeg', 0.96));
           renderCaptureSlots();
           updateNativeStepIndicator();
 
@@ -1962,17 +1997,20 @@
       const frame = STATE.guest.selectedFrame;
       const slotAspect = getSlotAspectRatio(frame);
       const tempCanvas = document.createElement('canvas');
-      const baseSize = 1100;
+      const vidW = video.videoWidth;
+      const vidH = video.videoHeight;
 
-      if (slotAspect >= 1) {
-        tempCanvas.width = baseSize;
-        tempCanvas.height = Math.round(baseSize / slotAspect);
+      if (vidW / vidH >= slotAspect) {
+        tempCanvas.height = Math.max(1080, vidH);
+        tempCanvas.width = Math.round(tempCanvas.height * slotAspect);
       } else {
-        tempCanvas.width = Math.round(baseSize * slotAspect);
-        tempCanvas.height = baseSize;
+        tempCanvas.width = Math.max(1080, vidW);
+        tempCanvas.height = Math.round(tempCanvas.width / slotAspect);
       }
 
       const ctx = tempCanvas.getContext('2d');
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = 'high';
       const filterMap = {
         normal: 'none',
         bw: 'grayscale(100%) contrast(120%)',
@@ -1989,7 +2027,7 @@
       drawCoverImage(ctx, video, 0, 0, tempCanvas.width, tempCanvas.height);
 
       triggerScreenFlashPreview();
-      STATE.guest.capturedPhotos.push(tempCanvas.toDataURL('image/jpeg', 0.92));
+      STATE.guest.capturedPhotos.push(tempCanvas.toDataURL('image/jpeg', 0.96));
       renderCaptureSlots();
       updateNativeStepIndicator();
 
@@ -2042,21 +2080,6 @@
       } else {
         cropH = srcW / dstRatio;
         cropY = (srcH - cropH) / 2;
-      }
-
-      const scaleNeeded = Math.max(w / Math.max(1, cropW), h / Math.max(1, cropH));
-      if (scaleNeeded > 1.05) {
-        const maxCropW = w / 1.05;
-        const maxCropH = h / 1.05;
-        if (cropW > maxCropW || cropH > maxCropH) {
-          const shrinkRatio = Math.min(maxCropW / Math.max(1, cropW), maxCropH / Math.max(1, cropH));
-          const nextCropW = cropW * shrinkRatio;
-          const nextCropH = cropH * shrinkRatio;
-          cropX += (cropW - nextCropW) / 2;
-          cropY += (cropH - nextCropH) / 2;
-          cropW = nextCropW;
-          cropH = nextCropH;
-        }
       }
 
       ctx.drawImage(img, cropX, cropY, cropW, cropH, x, y, w, h);
@@ -2292,7 +2315,7 @@
       }
 
       try {
-        const maxDim = 1600;
+        const maxDim = 2400;
         const scale = Math.min(1, maxDim / Math.max(rawImg.naturalWidth, rawImg.naturalHeight));
         const w = Math.max(1, Math.round(rawImg.naturalWidth * scale));
         const h = Math.max(1, Math.round(rawImg.naturalHeight * scale));
@@ -2301,6 +2324,8 @@
         workCanvas.width = w;
         workCanvas.height = h;
         const wCtx = workCanvas.getContext('2d', { willReadFrequently: true });
+        wCtx.imageSmoothingEnabled = true;
+        wCtx.imageSmoothingQuality = 'high';
         wCtx.drawImage(rawImg, 0, 0, w, h);
 
         const imgData = wCtx.getImageData(0, 0, w, h);
@@ -2435,18 +2460,19 @@
       const count = frame.type === 'polaroid' ? 1 : (frame.type === '4r' ? 2 : (frame.photoCount || 3));
       const isStory916 = STATE.settings.frameLayoutSize === 'story-9-16';
 
-      let width = isStory916 ? 1080 : (count === 3 ? 600 : 1000);
-      let height = isStory916 ? 1920 : (count === 3 ? 1800 : 1500);
+      let width = isStory916 ? 1440 : (count === 3 ? 900 : 1400);
+      let height = isStory916 ? 2560 : (count === 3 ? 2700 : 2100);
 
       const overlayW = overlayDrawable ? (overlayDrawable.naturalWidth || overlayDrawable.width) : 0;
       const overlayH = overlayDrawable ? (overlayDrawable.naturalHeight || overlayDrawable.height) : 0;
 
       if (overlayW && overlayH) {
         if (isStory916) {
-          width = 1080;
-          height = 1920;
+          width = Math.min(2160, Math.max(1440, overlayW));
+          height = Math.round(width * (overlayH / overlayW));
         } else {
-          width = count === 3 ? 600 : 1000;
+          const minBaseWidth = count === 3 ? 900 : 1400;
+          width = Math.min(2400, Math.max(minBaseWidth, overlayW));
           height = Math.round(width * (overlayH / overlayW));
         }
       }
@@ -2526,6 +2552,8 @@
 
       canvas.width = width;
       canvas.height = height;
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = 'high';
 
       ctx.fillStyle = '#FFFFFF';
       ctx.fillRect(0, 0, width, height);
@@ -2549,7 +2577,7 @@
 
       let finalDataUrl = '';
       try {
-        finalDataUrl = canvas.toDataURL('image/jpeg', 0.92);
+        finalDataUrl = canvas.toDataURL('image/jpeg', 0.95);
       } catch (canvasErr) {
         if (overlayDrawable) {
           ctx.clearRect(0, 0, width, height);
@@ -2563,7 +2591,7 @@
           }
           drawGuestCaptionAndWatermark(ctx, width, height, padX, photoBottomY, safeBottomLimit, true);
         }
-        finalDataUrl = canvas.toDataURL('image/jpeg', 0.92);
+        finalDataUrl = canvas.toDataURL('image/jpeg', 0.95);
       }
 
       const safeFileName = `SnapVibe_${(STATE.guest.name || 'Tamu').replace(/[^a-zA-Z0-9_-]/g, '_')}_${Date.now()}.jpg`;
