@@ -937,7 +937,7 @@
     };
 
     const isGAS = typeof google !== 'undefined' && google.script && google.script.run;
-    const GAS_WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbyEXOLEOlOrrjMn3OvoaTHScsq925ZmzyqUIuKpIFRbRmm26D6elK1pHkiKXliXYwdR/exec';
+    const GAS_WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbwUPAc5JIs5F9dG9XFqW6MRyDzB88x14SaQ6ehmRUQsD5RiZYMAsYUsUqoZzDWZjIhP/exec';
     const CACHE_STORAGE_KEY = 'snapvibe_io_cache_v3';
     const SETTINGS_SYNC_META_KEY = 'snapvibe_last_settings_sync_v1';
 
@@ -960,28 +960,53 @@
       } catch (e) {}
     }
 
-    function mergeSettingsSafely(serverSettings) {
-      if (!serverSettings || typeof serverSettings !== 'object') return STATE.settings;
-      const localTs = Math.max(Number(STATE.settings.updatedAt) || 0, getSavedSettingsTimestamp());
-      const serverTs = Number(serverSettings.updatedAt) || 0;
+    function normalizeBoolString(val, defaultTrue = true) {
+      if (val === undefined || val === null || val === '') return defaultTrue ? 'true' : 'false';
+      if (val === false || val === 0) return 'false';
+      if (val === true || val === 1) return 'true';
+      const lowered = String(val).trim().toLowerCase();
+      if (lowered === 'false' || lowered === '0' || lowered === 'no') return 'false';
+      return 'true';
+    }
 
-      // Jika setelan lokal baru disimpan lebih baru daripada timestamp yang dikembalikan server/cache lama,
-      // pertahankan setelan lokal yang baru dan jadwalkan sinkronisasi ulang ke server.
+    function sanitizeHexColor(val, fallback) {
+      const cleaned = String(val || '').trim().toUpperCase();
+      return /^#[0-9A-F]{6}$/.test(cleaned) ? cleaned : fallback;
+    }
+
+    function normalizeSettingsObject(rawSettings) {
+      const merged = { ...DEFAULT_APP_SETTINGS, ...(rawSettings || {}) };
+      merged.allowGuestFilter = normalizeBoolString(merged.allowGuestFilter, true);
+      merged.showGuestName = normalizeBoolString(merged.showGuestName, true);
+      merged.showGuestGreeting = normalizeBoolString(merged.showGuestGreeting, true);
+      merged.showWatermark = normalizeBoolString(merged.showWatermark, true);
+      merged.guestNameColor = sanitizeHexColor(merged.guestNameColor, DEFAULT_APP_SETTINGS.guestNameColor);
+      merged.guestGreetingColor = sanitizeHexColor(merged.guestGreetingColor, DEFAULT_APP_SETTINGS.guestGreetingColor);
+      merged.watermarkColor = sanitizeHexColor(merged.watermarkColor, DEFAULT_APP_SETTINGS.watermarkColor);
+      merged.guestNameSize = String(Math.max(14, Math.min(72, Number(merged.guestNameSize) || 34)));
+      merged.guestGreetingSize = String(Math.max(12, Math.min(56, Number(merged.guestGreetingSize) || 22)));
+      merged.watermarkSize = String(Math.max(12, Math.min(56, Number(merged.watermarkSize) || 22)));
+      return merged;
+    }
+
+    function mergeSettingsSafely(serverSettings) {
+      if (!serverSettings || typeof serverSettings !== 'object') return normalizeSettingsObject(STATE.settings);
+      const normalizedServer = normalizeSettingsObject(serverSettings);
+      const localTs = Math.max(Number(STATE.settings.updatedAt) || 0, getSavedSettingsTimestamp());
+      const serverTs = Number(normalizedServer.updatedAt) || 0;
+
+      // Jika setelan lokal baru disimpan lebih baru daripada timestamp server,
+      // pertahankan setelan lokal sambil menunggu sinkronisasi ulang ke server.
       if (localTs > 0 && serverTs > 0 && localTs > serverTs) {
-        return { ...serverSettings, ...STATE.settings, updatedAt: localTs };
+        return normalizeSettingsObject({ ...normalizedServer, ...STATE.settings, updatedAt: localTs });
       }
 
-      if (localTs > 0 && serverTs === 0) {
-        const merged = { ...STATE.settings, ...serverSettings };
-        // Jika server belum memiliki timestamp (misalnya dari cache lama atau sheet lama),
-        // jangan timpa field yang sudah diubah secara lokal jika waktu simpannya baru (< 2 menit)
-        if (Date.now() - localTs < 120000) {
-          return { ...merged, ...STATE.settings, updatedAt: localTs };
-        }
+      if (localTs > 0 && serverTs === 0 && Date.now() - localTs < 120000) {
+        return normalizeSettingsObject({ ...normalizedServer, ...STATE.settings, updatedAt: localTs });
       }
 
       const finalTs = Math.max(localTs, serverTs);
-      return { ...DEFAULT_APP_SETTINGS, ...serverSettings, updatedAt: finalTs };
+      return normalizeSettingsObject({ ...normalizedServer, updatedAt: finalTs });
     }
 
     async function callBackend(action, payload = {}) {
@@ -1015,7 +1040,7 @@
         if (!raw) return;
         const parsed = JSON.parse(raw);
         if (parsed.settings) {
-          STATE.settings = { ...DEFAULT_APP_SETTINGS, ...STATE.settings, ...parsed.settings };
+          STATE.settings = normalizeSettingsObject({ ...STATE.settings, ...parsed.settings });
           const savedTs = getSavedSettingsTimestamp();
           if (savedTs > (Number(STATE.settings.updatedAt) || 0)) {
             STATE.settings.updatedAt = savedTs;
@@ -1246,7 +1271,10 @@
 
     function isTextSettingEnabled(key) {
       const val = STATE.settings[key];
-      return val !== 'false' && val !== false;
+      if (val === false || val === 0) return false;
+      if (val === true || val === 1 || val === undefined || val === null) return true;
+      const lowered = String(val).trim().toLowerCase();
+      return lowered !== 'false' && lowered !== '0' && lowered !== 'no';
     }
 
     function renderFrameSelectionGrid() {
@@ -2998,7 +3026,7 @@
     }
 
     function populateAdminForm() {
-      const s = STATE.settings;
+      const s = normalizeSettingsObject(STATE.settings);
       const titleEl = document.getElementById('admin-event-title');
       if (!titleEl) return;
 
@@ -3008,6 +3036,11 @@
       if (subEl) subEl.value = s.eventSubtitle || '';
       if (watermarkEl) watermarkEl.value = s.watermarkText || '';
 
+      const defaultFilterEl = document.getElementById('admin-default-filter');
+      const allowGuestFilterEl = document.getElementById('admin-allow-guest-filter');
+      if (defaultFilterEl) defaultFilterEl.value = s.activeFilter || 'normal';
+      if (allowGuestFilterEl) allowGuestFilterEl.checked = isTextSettingEnabled('allowGuestFilter');
+
       // Isi nilai visibilitas, warna & ukuran teks
       const showNameEl = document.getElementById('admin-show-name');
       const showGreetEl = document.getElementById('admin-show-greeting');
@@ -3016,9 +3049,9 @@
       if (showGreetEl) showGreetEl.checked = isTextSettingEnabled('showGuestGreeting');
       if (showWaterEl) showWaterEl.checked = isTextSettingEnabled('showWatermark');
 
-      const nameColor = (s.guestNameColor || '#FFFFFF').toUpperCase();
-      const greetColor = (s.guestGreetingColor || '#F4F4F0').toUpperCase();
-      const waterColor = (s.watermarkColor || '#D2F855').toUpperCase();
+      const nameColor = sanitizeHexColor(s.guestNameColor, '#FFFFFF');
+      const greetColor = sanitizeHexColor(s.guestGreetingColor, '#F4F4F0');
+      const waterColor = sanitizeHexColor(s.watermarkColor, '#D2F855');
 
       const nameColorEl = document.getElementById('admin-name-color');
       const nameHexEl = document.getElementById('admin-name-color-hex');
@@ -3105,9 +3138,14 @@
 
       if (isGAS || (GAS_WEBAPP_URL && GAS_WEBAPP_URL.indexOf('http') === 0)) {
         try {
-          await callBackend('saveAdminSettings', newSettings);
-          markSettingsSynced(syncedAt);
+          const res = await callBackend('saveAdminSettings', newSettings);
+          const confirmedTs = Number(res && res.updatedAt) || syncedAt;
+          if (res && res.settings) {
+            STATE.settings = normalizeSettingsObject({ ...res.settings, updatedAt: confirmedTs });
+          }
+          markSettingsSynced(confirmedTs);
           saveCachedAppData();
+          applySettingsToUI();
           showToast('Pengaturan berhasil disimpan & diterapkan!', 'success');
         } catch (err) {
           showToast('Gagal menyimpan ke server: ' + err.message, 'warning');
@@ -3154,9 +3192,14 @@
 
       if (isGAS || (GAS_WEBAPP_URL && GAS_WEBAPP_URL.indexOf('http') === 0)) {
         try {
-          await callBackend('saveAdminSettings', defaultPayload);
-          markSettingsSynced(syncedAt);
+          const res = await callBackend('saveAdminSettings', defaultPayload);
+          const confirmedTs = Number(res && res.updatedAt) || syncedAt;
+          if (res && res.settings) {
+            STATE.settings = normalizeSettingsObject({ ...res.settings, updatedAt: confirmedTs });
+          }
+          markSettingsSynced(confirmedTs);
           saveCachedAppData();
+          applySettingsToUI();
           showToast('Semua setelan berhasil dikembalikan ke default!', 'success');
         } catch (err) {
           showToast('Gagal mereset setelan di server: ' + err.message, 'warning');
